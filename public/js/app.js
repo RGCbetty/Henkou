@@ -101470,6 +101470,92 @@ function isnan (val) {
 
 /***/ }),
 
+/***/ "./node_modules/call-bind/callBound.js":
+/*!*********************************************!*\
+  !*** ./node_modules/call-bind/callBound.js ***!
+  \*********************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var GetIntrinsic = __webpack_require__(/*! get-intrinsic */ "./node_modules/get-intrinsic/index.js");
+
+var callBind = __webpack_require__(/*! ./ */ "./node_modules/call-bind/index.js");
+
+var $indexOf = callBind(GetIntrinsic('String.prototype.indexOf'));
+
+module.exports = function callBoundIntrinsic(name, allowMissing) {
+	var intrinsic = GetIntrinsic(name, !!allowMissing);
+	if (typeof intrinsic === 'function' && $indexOf(name, '.prototype.') > -1) {
+		return callBind(intrinsic);
+	}
+	return intrinsic;
+};
+
+
+/***/ }),
+
+/***/ "./node_modules/call-bind/index.js":
+/*!*****************************************!*\
+  !*** ./node_modules/call-bind/index.js ***!
+  \*****************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var bind = __webpack_require__(/*! function-bind */ "./node_modules/function-bind/index.js");
+var GetIntrinsic = __webpack_require__(/*! get-intrinsic */ "./node_modules/get-intrinsic/index.js");
+
+var $apply = GetIntrinsic('%Function.prototype.apply%');
+var $call = GetIntrinsic('%Function.prototype.call%');
+var $reflectApply = GetIntrinsic('%Reflect.apply%', true) || bind.call($call, $apply);
+
+var $gOPD = GetIntrinsic('%Object.getOwnPropertyDescriptor%', true);
+var $defineProperty = GetIntrinsic('%Object.defineProperty%', true);
+var $max = GetIntrinsic('%Math.max%');
+
+if ($defineProperty) {
+	try {
+		$defineProperty({}, 'a', { value: 1 });
+	} catch (e) {
+		// IE 8 has a broken defineProperty
+		$defineProperty = null;
+	}
+}
+
+module.exports = function callBind(originalFunction) {
+	var func = $reflectApply(bind, $call, arguments);
+	if ($gOPD && $defineProperty) {
+		var desc = $gOPD(func, 'length');
+		if (desc.configurable) {
+			// original length, plus the receiver, minus any additional arguments (after the receiver)
+			$defineProperty(
+				func,
+				'length',
+				{ value: 1 + $max(0, originalFunction.length - (arguments.length - 1)) }
+			);
+		}
+	}
+	return func;
+};
+
+var applyBind = function applyBind() {
+	return $reflectApply(bind, $apply, arguments);
+};
+
+if ($defineProperty) {
+	$defineProperty(module.exports, 'apply', { value: applyBind });
+} else {
+	module.exports.apply = applyBind;
+}
+
+
+/***/ }),
+
 /***/ "./node_modules/cipher-base/index.js":
 /*!*******************************************!*\
   !*** ./node_modules/cipher-base/index.js ***!
@@ -128378,6 +128464,543 @@ module.exports = function equal(a, b) {
   // true if both NaN, false otherwise
   return a!==a && b!==b;
 };
+
+
+/***/ }),
+
+/***/ "./node_modules/file-saver/dist/FileSaver.min.js":
+/*!*******************************************************!*\
+  !*** ./node_modules/file-saver/dist/FileSaver.min.js ***!
+  \*******************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+/* WEBPACK VAR INJECTION */(function(global) {var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;(function(a,b){if(true)!(__WEBPACK_AMD_DEFINE_ARRAY__ = [], __WEBPACK_AMD_DEFINE_FACTORY__ = (b),
+				__WEBPACK_AMD_DEFINE_RESULT__ = (typeof __WEBPACK_AMD_DEFINE_FACTORY__ === 'function' ?
+				(__WEBPACK_AMD_DEFINE_FACTORY__.apply(exports, __WEBPACK_AMD_DEFINE_ARRAY__)) : __WEBPACK_AMD_DEFINE_FACTORY__),
+				__WEBPACK_AMD_DEFINE_RESULT__ !== undefined && (module.exports = __WEBPACK_AMD_DEFINE_RESULT__));else {}})(this,function(){"use strict";function b(a,b){return"undefined"==typeof b?b={autoBom:!1}:"object"!=typeof b&&(console.warn("Deprecated: Expected third argument to be a object"),b={autoBom:!b}),b.autoBom&&/^\s*(?:text\/\S*|application\/xml|\S*\/\S*\+xml)\s*;.*charset\s*=\s*utf-8/i.test(a.type)?new Blob(["\uFEFF",a],{type:a.type}):a}function c(a,b,c){var d=new XMLHttpRequest;d.open("GET",a),d.responseType="blob",d.onload=function(){g(d.response,b,c)},d.onerror=function(){console.error("could not download file")},d.send()}function d(a){var b=new XMLHttpRequest;b.open("HEAD",a,!1);try{b.send()}catch(a){}return 200<=b.status&&299>=b.status}function e(a){try{a.dispatchEvent(new MouseEvent("click"))}catch(c){var b=document.createEvent("MouseEvents");b.initMouseEvent("click",!0,!0,window,0,0,0,80,20,!1,!1,!1,!1,0,null),a.dispatchEvent(b)}}var f="object"==typeof window&&window.window===window?window:"object"==typeof self&&self.self===self?self:"object"==typeof global&&global.global===global?global:void 0,a=f.navigator&&/Macintosh/.test(navigator.userAgent)&&/AppleWebKit/.test(navigator.userAgent)&&!/Safari/.test(navigator.userAgent),g=f.saveAs||("object"!=typeof window||window!==f?function(){}:"download"in HTMLAnchorElement.prototype&&!a?function(b,g,h){var i=f.URL||f.webkitURL,j=document.createElement("a");g=g||b.name||"download",j.download=g,j.rel="noopener","string"==typeof b?(j.href=b,j.origin===location.origin?e(j):d(j.href)?c(b,g,h):e(j,j.target="_blank")):(j.href=i.createObjectURL(b),setTimeout(function(){i.revokeObjectURL(j.href)},4E4),setTimeout(function(){e(j)},0))}:"msSaveOrOpenBlob"in navigator?function(f,g,h){if(g=g||f.name||"download","string"!=typeof f)navigator.msSaveOrOpenBlob(b(f,h),g);else if(d(f))c(f,g,h);else{var i=document.createElement("a");i.href=f,i.target="_blank",setTimeout(function(){e(i)})}}:function(b,d,e,g){if(g=g||open("","_blank"),g&&(g.document.title=g.document.body.innerText="downloading..."),"string"==typeof b)return c(b,d,e);var h="application/octet-stream"===b.type,i=/constructor/i.test(f.HTMLElement)||f.safari,j=/CriOS\/[\d]+/.test(navigator.userAgent);if((j||h&&i||a)&&"undefined"!=typeof FileReader){var k=new FileReader;k.onloadend=function(){var a=k.result;a=j?a:a.replace(/^data:[^;]*;/,"data:attachment/file;"),g?g.location.href=a:location=a,g=null},k.readAsDataURL(b)}else{var l=f.URL||f.webkitURL,m=l.createObjectURL(b);g?g.location=m:location.href=m,g=null,setTimeout(function(){l.revokeObjectURL(m)},4E4)}});f.saveAs=g.saveAs=g, true&&(module.exports=g)});
+
+//# sourceMappingURL=FileSaver.min.js.map
+/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../../webpack/buildin/global.js */ "./node_modules/webpack/buildin/global.js")))
+
+/***/ }),
+
+/***/ "./node_modules/function-bind/implementation.js":
+/*!******************************************************!*\
+  !*** ./node_modules/function-bind/implementation.js ***!
+  \******************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+/* eslint no-invalid-this: 1 */
+
+var ERROR_MESSAGE = 'Function.prototype.bind called on incompatible ';
+var slice = Array.prototype.slice;
+var toStr = Object.prototype.toString;
+var funcType = '[object Function]';
+
+module.exports = function bind(that) {
+    var target = this;
+    if (typeof target !== 'function' || toStr.call(target) !== funcType) {
+        throw new TypeError(ERROR_MESSAGE + target);
+    }
+    var args = slice.call(arguments, 1);
+
+    var bound;
+    var binder = function () {
+        if (this instanceof bound) {
+            var result = target.apply(
+                this,
+                args.concat(slice.call(arguments))
+            );
+            if (Object(result) === result) {
+                return result;
+            }
+            return this;
+        } else {
+            return target.apply(
+                that,
+                args.concat(slice.call(arguments))
+            );
+        }
+    };
+
+    var boundLength = Math.max(0, target.length - args.length);
+    var boundArgs = [];
+    for (var i = 0; i < boundLength; i++) {
+        boundArgs.push('$' + i);
+    }
+
+    bound = Function('binder', 'return function (' + boundArgs.join(',') + '){ return binder.apply(this,arguments); }')(binder);
+
+    if (target.prototype) {
+        var Empty = function Empty() {};
+        Empty.prototype = target.prototype;
+        bound.prototype = new Empty();
+        Empty.prototype = null;
+    }
+
+    return bound;
+};
+
+
+/***/ }),
+
+/***/ "./node_modules/function-bind/index.js":
+/*!*********************************************!*\
+  !*** ./node_modules/function-bind/index.js ***!
+  \*********************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var implementation = __webpack_require__(/*! ./implementation */ "./node_modules/function-bind/implementation.js");
+
+module.exports = Function.prototype.bind || implementation;
+
+
+/***/ }),
+
+/***/ "./node_modules/get-intrinsic/index.js":
+/*!*********************************************!*\
+  !*** ./node_modules/get-intrinsic/index.js ***!
+  \*********************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var undefined;
+
+var $SyntaxError = SyntaxError;
+var $Function = Function;
+var $TypeError = TypeError;
+
+// eslint-disable-next-line consistent-return
+var getEvalledConstructor = function (expressionSyntax) {
+	try {
+		return $Function('"use strict"; return (' + expressionSyntax + ').constructor;')();
+	} catch (e) {}
+};
+
+var $gOPD = Object.getOwnPropertyDescriptor;
+if ($gOPD) {
+	try {
+		$gOPD({}, '');
+	} catch (e) {
+		$gOPD = null; // this is IE 8, which has a broken gOPD
+	}
+}
+
+var throwTypeError = function () {
+	throw new $TypeError();
+};
+var ThrowTypeError = $gOPD
+	? (function () {
+		try {
+			// eslint-disable-next-line no-unused-expressions, no-caller, no-restricted-properties
+			arguments.callee; // IE 8 does not throw here
+			return throwTypeError;
+		} catch (calleeThrows) {
+			try {
+				// IE 8 throws on Object.getOwnPropertyDescriptor(arguments, '')
+				return $gOPD(arguments, 'callee').get;
+			} catch (gOPDthrows) {
+				return throwTypeError;
+			}
+		}
+	}())
+	: throwTypeError;
+
+var hasSymbols = __webpack_require__(/*! has-symbols */ "./node_modules/has-symbols/index.js")();
+
+var getProto = Object.getPrototypeOf || function (x) { return x.__proto__; }; // eslint-disable-line no-proto
+
+var needsEval = {};
+
+var TypedArray = typeof Uint8Array === 'undefined' ? undefined : getProto(Uint8Array);
+
+var INTRINSICS = {
+	'%AggregateError%': typeof AggregateError === 'undefined' ? undefined : AggregateError,
+	'%Array%': Array,
+	'%ArrayBuffer%': typeof ArrayBuffer === 'undefined' ? undefined : ArrayBuffer,
+	'%ArrayIteratorPrototype%': hasSymbols ? getProto([][Symbol.iterator]()) : undefined,
+	'%AsyncFromSyncIteratorPrototype%': undefined,
+	'%AsyncFunction%': needsEval,
+	'%AsyncGenerator%': needsEval,
+	'%AsyncGeneratorFunction%': needsEval,
+	'%AsyncIteratorPrototype%': needsEval,
+	'%Atomics%': typeof Atomics === 'undefined' ? undefined : Atomics,
+	'%BigInt%': typeof BigInt === 'undefined' ? undefined : BigInt,
+	'%Boolean%': Boolean,
+	'%DataView%': typeof DataView === 'undefined' ? undefined : DataView,
+	'%Date%': Date,
+	'%decodeURI%': decodeURI,
+	'%decodeURIComponent%': decodeURIComponent,
+	'%encodeURI%': encodeURI,
+	'%encodeURIComponent%': encodeURIComponent,
+	'%Error%': Error,
+	'%eval%': eval, // eslint-disable-line no-eval
+	'%EvalError%': EvalError,
+	'%Float32Array%': typeof Float32Array === 'undefined' ? undefined : Float32Array,
+	'%Float64Array%': typeof Float64Array === 'undefined' ? undefined : Float64Array,
+	'%FinalizationRegistry%': typeof FinalizationRegistry === 'undefined' ? undefined : FinalizationRegistry,
+	'%Function%': $Function,
+	'%GeneratorFunction%': needsEval,
+	'%Int8Array%': typeof Int8Array === 'undefined' ? undefined : Int8Array,
+	'%Int16Array%': typeof Int16Array === 'undefined' ? undefined : Int16Array,
+	'%Int32Array%': typeof Int32Array === 'undefined' ? undefined : Int32Array,
+	'%isFinite%': isFinite,
+	'%isNaN%': isNaN,
+	'%IteratorPrototype%': hasSymbols ? getProto(getProto([][Symbol.iterator]())) : undefined,
+	'%JSON%': typeof JSON === 'object' ? JSON : undefined,
+	'%Map%': typeof Map === 'undefined' ? undefined : Map,
+	'%MapIteratorPrototype%': typeof Map === 'undefined' || !hasSymbols ? undefined : getProto(new Map()[Symbol.iterator]()),
+	'%Math%': Math,
+	'%Number%': Number,
+	'%Object%': Object,
+	'%parseFloat%': parseFloat,
+	'%parseInt%': parseInt,
+	'%Promise%': typeof Promise === 'undefined' ? undefined : Promise,
+	'%Proxy%': typeof Proxy === 'undefined' ? undefined : Proxy,
+	'%RangeError%': RangeError,
+	'%ReferenceError%': ReferenceError,
+	'%Reflect%': typeof Reflect === 'undefined' ? undefined : Reflect,
+	'%RegExp%': RegExp,
+	'%Set%': typeof Set === 'undefined' ? undefined : Set,
+	'%SetIteratorPrototype%': typeof Set === 'undefined' || !hasSymbols ? undefined : getProto(new Set()[Symbol.iterator]()),
+	'%SharedArrayBuffer%': typeof SharedArrayBuffer === 'undefined' ? undefined : SharedArrayBuffer,
+	'%String%': String,
+	'%StringIteratorPrototype%': hasSymbols ? getProto(''[Symbol.iterator]()) : undefined,
+	'%Symbol%': hasSymbols ? Symbol : undefined,
+	'%SyntaxError%': $SyntaxError,
+	'%ThrowTypeError%': ThrowTypeError,
+	'%TypedArray%': TypedArray,
+	'%TypeError%': $TypeError,
+	'%Uint8Array%': typeof Uint8Array === 'undefined' ? undefined : Uint8Array,
+	'%Uint8ClampedArray%': typeof Uint8ClampedArray === 'undefined' ? undefined : Uint8ClampedArray,
+	'%Uint16Array%': typeof Uint16Array === 'undefined' ? undefined : Uint16Array,
+	'%Uint32Array%': typeof Uint32Array === 'undefined' ? undefined : Uint32Array,
+	'%URIError%': URIError,
+	'%WeakMap%': typeof WeakMap === 'undefined' ? undefined : WeakMap,
+	'%WeakRef%': typeof WeakRef === 'undefined' ? undefined : WeakRef,
+	'%WeakSet%': typeof WeakSet === 'undefined' ? undefined : WeakSet
+};
+
+var doEval = function doEval(name) {
+	var value;
+	if (name === '%AsyncFunction%') {
+		value = getEvalledConstructor('async function () {}');
+	} else if (name === '%GeneratorFunction%') {
+		value = getEvalledConstructor('function* () {}');
+	} else if (name === '%AsyncGeneratorFunction%') {
+		value = getEvalledConstructor('async function* () {}');
+	} else if (name === '%AsyncGenerator%') {
+		var fn = doEval('%AsyncGeneratorFunction%');
+		if (fn) {
+			value = fn.prototype;
+		}
+	} else if (name === '%AsyncIteratorPrototype%') {
+		var gen = doEval('%AsyncGenerator%');
+		if (gen) {
+			value = getProto(gen.prototype);
+		}
+	}
+
+	INTRINSICS[name] = value;
+
+	return value;
+};
+
+var LEGACY_ALIASES = {
+	'%ArrayBufferPrototype%': ['ArrayBuffer', 'prototype'],
+	'%ArrayPrototype%': ['Array', 'prototype'],
+	'%ArrayProto_entries%': ['Array', 'prototype', 'entries'],
+	'%ArrayProto_forEach%': ['Array', 'prototype', 'forEach'],
+	'%ArrayProto_keys%': ['Array', 'prototype', 'keys'],
+	'%ArrayProto_values%': ['Array', 'prototype', 'values'],
+	'%AsyncFunctionPrototype%': ['AsyncFunction', 'prototype'],
+	'%AsyncGenerator%': ['AsyncGeneratorFunction', 'prototype'],
+	'%AsyncGeneratorPrototype%': ['AsyncGeneratorFunction', 'prototype', 'prototype'],
+	'%BooleanPrototype%': ['Boolean', 'prototype'],
+	'%DataViewPrototype%': ['DataView', 'prototype'],
+	'%DatePrototype%': ['Date', 'prototype'],
+	'%ErrorPrototype%': ['Error', 'prototype'],
+	'%EvalErrorPrototype%': ['EvalError', 'prototype'],
+	'%Float32ArrayPrototype%': ['Float32Array', 'prototype'],
+	'%Float64ArrayPrototype%': ['Float64Array', 'prototype'],
+	'%FunctionPrototype%': ['Function', 'prototype'],
+	'%Generator%': ['GeneratorFunction', 'prototype'],
+	'%GeneratorPrototype%': ['GeneratorFunction', 'prototype', 'prototype'],
+	'%Int8ArrayPrototype%': ['Int8Array', 'prototype'],
+	'%Int16ArrayPrototype%': ['Int16Array', 'prototype'],
+	'%Int32ArrayPrototype%': ['Int32Array', 'prototype'],
+	'%JSONParse%': ['JSON', 'parse'],
+	'%JSONStringify%': ['JSON', 'stringify'],
+	'%MapPrototype%': ['Map', 'prototype'],
+	'%NumberPrototype%': ['Number', 'prototype'],
+	'%ObjectPrototype%': ['Object', 'prototype'],
+	'%ObjProto_toString%': ['Object', 'prototype', 'toString'],
+	'%ObjProto_valueOf%': ['Object', 'prototype', 'valueOf'],
+	'%PromisePrototype%': ['Promise', 'prototype'],
+	'%PromiseProto_then%': ['Promise', 'prototype', 'then'],
+	'%Promise_all%': ['Promise', 'all'],
+	'%Promise_reject%': ['Promise', 'reject'],
+	'%Promise_resolve%': ['Promise', 'resolve'],
+	'%RangeErrorPrototype%': ['RangeError', 'prototype'],
+	'%ReferenceErrorPrototype%': ['ReferenceError', 'prototype'],
+	'%RegExpPrototype%': ['RegExp', 'prototype'],
+	'%SetPrototype%': ['Set', 'prototype'],
+	'%SharedArrayBufferPrototype%': ['SharedArrayBuffer', 'prototype'],
+	'%StringPrototype%': ['String', 'prototype'],
+	'%SymbolPrototype%': ['Symbol', 'prototype'],
+	'%SyntaxErrorPrototype%': ['SyntaxError', 'prototype'],
+	'%TypedArrayPrototype%': ['TypedArray', 'prototype'],
+	'%TypeErrorPrototype%': ['TypeError', 'prototype'],
+	'%Uint8ArrayPrototype%': ['Uint8Array', 'prototype'],
+	'%Uint8ClampedArrayPrototype%': ['Uint8ClampedArray', 'prototype'],
+	'%Uint16ArrayPrototype%': ['Uint16Array', 'prototype'],
+	'%Uint32ArrayPrototype%': ['Uint32Array', 'prototype'],
+	'%URIErrorPrototype%': ['URIError', 'prototype'],
+	'%WeakMapPrototype%': ['WeakMap', 'prototype'],
+	'%WeakSetPrototype%': ['WeakSet', 'prototype']
+};
+
+var bind = __webpack_require__(/*! function-bind */ "./node_modules/function-bind/index.js");
+var hasOwn = __webpack_require__(/*! has */ "./node_modules/has/src/index.js");
+var $concat = bind.call(Function.call, Array.prototype.concat);
+var $spliceApply = bind.call(Function.apply, Array.prototype.splice);
+var $replace = bind.call(Function.call, String.prototype.replace);
+var $strSlice = bind.call(Function.call, String.prototype.slice);
+
+/* adapted from https://github.com/lodash/lodash/blob/4.17.15/dist/lodash.js#L6735-L6744 */
+var rePropName = /[^%.[\]]+|\[(?:(-?\d+(?:\.\d+)?)|(["'])((?:(?!\2)[^\\]|\\.)*?)\2)\]|(?=(?:\.|\[\])(?:\.|\[\]|%$))/g;
+var reEscapeChar = /\\(\\)?/g; /** Used to match backslashes in property paths. */
+var stringToPath = function stringToPath(string) {
+	var first = $strSlice(string, 0, 1);
+	var last = $strSlice(string, -1);
+	if (first === '%' && last !== '%') {
+		throw new $SyntaxError('invalid intrinsic syntax, expected closing `%`');
+	} else if (last === '%' && first !== '%') {
+		throw new $SyntaxError('invalid intrinsic syntax, expected opening `%`');
+	}
+	var result = [];
+	$replace(string, rePropName, function (match, number, quote, subString) {
+		result[result.length] = quote ? $replace(subString, reEscapeChar, '$1') : number || match;
+	});
+	return result;
+};
+/* end adaptation */
+
+var getBaseIntrinsic = function getBaseIntrinsic(name, allowMissing) {
+	var intrinsicName = name;
+	var alias;
+	if (hasOwn(LEGACY_ALIASES, intrinsicName)) {
+		alias = LEGACY_ALIASES[intrinsicName];
+		intrinsicName = '%' + alias[0] + '%';
+	}
+
+	if (hasOwn(INTRINSICS, intrinsicName)) {
+		var value = INTRINSICS[intrinsicName];
+		if (value === needsEval) {
+			value = doEval(intrinsicName);
+		}
+		if (typeof value === 'undefined' && !allowMissing) {
+			throw new $TypeError('intrinsic ' + name + ' exists, but is not available. Please file an issue!');
+		}
+
+		return {
+			alias: alias,
+			name: intrinsicName,
+			value: value
+		};
+	}
+
+	throw new $SyntaxError('intrinsic ' + name + ' does not exist!');
+};
+
+module.exports = function GetIntrinsic(name, allowMissing) {
+	if (typeof name !== 'string' || name.length === 0) {
+		throw new $TypeError('intrinsic name must be a non-empty string');
+	}
+	if (arguments.length > 1 && typeof allowMissing !== 'boolean') {
+		throw new $TypeError('"allowMissing" argument must be a boolean');
+	}
+
+	var parts = stringToPath(name);
+	var intrinsicBaseName = parts.length > 0 ? parts[0] : '';
+
+	var intrinsic = getBaseIntrinsic('%' + intrinsicBaseName + '%', allowMissing);
+	var intrinsicRealName = intrinsic.name;
+	var value = intrinsic.value;
+	var skipFurtherCaching = false;
+
+	var alias = intrinsic.alias;
+	if (alias) {
+		intrinsicBaseName = alias[0];
+		$spliceApply(parts, $concat([0, 1], alias));
+	}
+
+	for (var i = 1, isOwn = true; i < parts.length; i += 1) {
+		var part = parts[i];
+		var first = $strSlice(part, 0, 1);
+		var last = $strSlice(part, -1);
+		if (
+			(
+				(first === '"' || first === "'" || first === '`')
+				|| (last === '"' || last === "'" || last === '`')
+			)
+			&& first !== last
+		) {
+			throw new $SyntaxError('property names with quotes must have matching quotes');
+		}
+		if (part === 'constructor' || !isOwn) {
+			skipFurtherCaching = true;
+		}
+
+		intrinsicBaseName += '.' + part;
+		intrinsicRealName = '%' + intrinsicBaseName + '%';
+
+		if (hasOwn(INTRINSICS, intrinsicRealName)) {
+			value = INTRINSICS[intrinsicRealName];
+		} else if (value != null) {
+			if (!(part in value)) {
+				if (!allowMissing) {
+					throw new $TypeError('base intrinsic for ' + name + ' exists, but the property is not available.');
+				}
+				return void undefined;
+			}
+			if ($gOPD && (i + 1) >= parts.length) {
+				var desc = $gOPD(value, part);
+				isOwn = !!desc;
+
+				// By convention, when a data property is converted to an accessor
+				// property to emulate a data property that does not suffer from
+				// the override mistake, that accessor's getter is marked with
+				// an `originalValue` property. Here, when we detect this, we
+				// uphold the illusion by pretending to see that original data
+				// property, i.e., returning the value rather than the getter
+				// itself.
+				if (isOwn && 'get' in desc && !('originalValue' in desc.get)) {
+					value = desc.get;
+				} else {
+					value = value[part];
+				}
+			} else {
+				isOwn = hasOwn(value, part);
+				value = value[part];
+			}
+
+			if (isOwn && !skipFurtherCaching) {
+				INTRINSICS[intrinsicRealName] = value;
+			}
+		}
+	}
+	return value;
+};
+
+
+/***/ }),
+
+/***/ "./node_modules/has-symbols/index.js":
+/*!*******************************************!*\
+  !*** ./node_modules/has-symbols/index.js ***!
+  \*******************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+/* WEBPACK VAR INJECTION */(function(global) {
+
+var origSymbol = global.Symbol;
+var hasSymbolSham = __webpack_require__(/*! ./shams */ "./node_modules/has-symbols/shams.js");
+
+module.exports = function hasNativeSymbols() {
+	if (typeof origSymbol !== 'function') { return false; }
+	if (typeof Symbol !== 'function') { return false; }
+	if (typeof origSymbol('foo') !== 'symbol') { return false; }
+	if (typeof Symbol('bar') !== 'symbol') { return false; }
+
+	return hasSymbolSham();
+};
+
+/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../webpack/buildin/global.js */ "./node_modules/webpack/buildin/global.js")))
+
+/***/ }),
+
+/***/ "./node_modules/has-symbols/shams.js":
+/*!*******************************************!*\
+  !*** ./node_modules/has-symbols/shams.js ***!
+  \*******************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+/* eslint complexity: [2, 18], max-statements: [2, 33] */
+module.exports = function hasSymbols() {
+	if (typeof Symbol !== 'function' || typeof Object.getOwnPropertySymbols !== 'function') { return false; }
+	if (typeof Symbol.iterator === 'symbol') { return true; }
+
+	var obj = {};
+	var sym = Symbol('test');
+	var symObj = Object(sym);
+	if (typeof sym === 'string') { return false; }
+
+	if (Object.prototype.toString.call(sym) !== '[object Symbol]') { return false; }
+	if (Object.prototype.toString.call(symObj) !== '[object Symbol]') { return false; }
+
+	// temp disabled per https://github.com/ljharb/object.assign/issues/17
+	// if (sym instanceof Symbol) { return false; }
+	// temp disabled per https://github.com/WebReflection/get-own-property-symbols/issues/4
+	// if (!(symObj instanceof Symbol)) { return false; }
+
+	// if (typeof Symbol.prototype.toString !== 'function') { return false; }
+	// if (String(sym) !== Symbol.prototype.toString.call(sym)) { return false; }
+
+	var symVal = 42;
+	obj[sym] = symVal;
+	for (sym in obj) { return false; } // eslint-disable-line no-restricted-syntax
+	if (typeof Object.keys === 'function' && Object.keys(obj).length !== 0) { return false; }
+
+	if (typeof Object.getOwnPropertyNames === 'function' && Object.getOwnPropertyNames(obj).length !== 0) { return false; }
+
+	var syms = Object.getOwnPropertySymbols(obj);
+	if (syms.length !== 1 || syms[0] !== sym) { return false; }
+
+	if (!Object.prototype.propertyIsEnumerable.call(obj, sym)) { return false; }
+
+	if (typeof Object.getOwnPropertyDescriptor === 'function') {
+		var descriptor = Object.getOwnPropertyDescriptor(obj, sym);
+		if (descriptor.value !== symVal || descriptor.enumerable !== true) { return false; }
+	}
+
+	return true;
+};
+
+
+/***/ }),
+
+/***/ "./node_modules/has/src/index.js":
+/*!***************************************!*\
+  !*** ./node_modules/has/src/index.js ***!
+  \***************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var bind = __webpack_require__(/*! function-bind */ "./node_modules/function-bind/index.js");
+
+module.exports = bind.call(Function.call, Object.prototype.hasOwnProperty);
 
 
 /***/ }),
@@ -185854,6 +186477,1519 @@ module.exports = function xor (a, b) {
   }
   return a
 }
+
+
+/***/ }),
+
+/***/ "./node_modules/qs/lib/formats.js":
+/*!****************************************!*\
+  !*** ./node_modules/qs/lib/formats.js ***!
+  \****************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var replace = String.prototype.replace;
+var percentTwenties = /%20/g;
+
+var Format = {
+    RFC1738: 'RFC1738',
+    RFC3986: 'RFC3986'
+};
+
+module.exports = {
+    'default': Format.RFC3986,
+    formatters: {
+        RFC1738: function (value) {
+            return replace.call(value, percentTwenties, '+');
+        },
+        RFC3986: function (value) {
+            return String(value);
+        }
+    },
+    RFC1738: Format.RFC1738,
+    RFC3986: Format.RFC3986
+};
+
+
+/***/ }),
+
+/***/ "./node_modules/qs/lib/index.js":
+/*!**************************************!*\
+  !*** ./node_modules/qs/lib/index.js ***!
+  \**************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var stringify = __webpack_require__(/*! ./stringify */ "./node_modules/qs/lib/stringify.js");
+var parse = __webpack_require__(/*! ./parse */ "./node_modules/qs/lib/parse.js");
+var formats = __webpack_require__(/*! ./formats */ "./node_modules/qs/lib/formats.js");
+
+module.exports = {
+    formats: formats,
+    parse: parse,
+    stringify: stringify
+};
+
+
+/***/ }),
+
+/***/ "./node_modules/qs/lib/parse.js":
+/*!**************************************!*\
+  !*** ./node_modules/qs/lib/parse.js ***!
+  \**************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var utils = __webpack_require__(/*! ./utils */ "./node_modules/qs/lib/utils.js");
+
+var has = Object.prototype.hasOwnProperty;
+var isArray = Array.isArray;
+
+var defaults = {
+    allowDots: false,
+    allowPrototypes: false,
+    allowSparse: false,
+    arrayLimit: 20,
+    charset: 'utf-8',
+    charsetSentinel: false,
+    comma: false,
+    decoder: utils.decode,
+    delimiter: '&',
+    depth: 5,
+    ignoreQueryPrefix: false,
+    interpretNumericEntities: false,
+    parameterLimit: 1000,
+    parseArrays: true,
+    plainObjects: false,
+    strictNullHandling: false
+};
+
+var interpretNumericEntities = function (str) {
+    return str.replace(/&#(\d+);/g, function ($0, numberStr) {
+        return String.fromCharCode(parseInt(numberStr, 10));
+    });
+};
+
+var parseArrayValue = function (val, options) {
+    if (val && typeof val === 'string' && options.comma && val.indexOf(',') > -1) {
+        return val.split(',');
+    }
+
+    return val;
+};
+
+// This is what browsers will submit when the ✓ character occurs in an
+// application/x-www-form-urlencoded body and the encoding of the page containing
+// the form is iso-8859-1, or when the submitted form has an accept-charset
+// attribute of iso-8859-1. Presumably also with other charsets that do not contain
+// the ✓ character, such as us-ascii.
+var isoSentinel = 'utf8=%26%2310003%3B'; // encodeURIComponent('&#10003;')
+
+// These are the percent-encoded utf-8 octets representing a checkmark, indicating that the request actually is utf-8 encoded.
+var charsetSentinel = 'utf8=%E2%9C%93'; // encodeURIComponent('✓')
+
+var parseValues = function parseQueryStringValues(str, options) {
+    var obj = {};
+    var cleanStr = options.ignoreQueryPrefix ? str.replace(/^\?/, '') : str;
+    var limit = options.parameterLimit === Infinity ? undefined : options.parameterLimit;
+    var parts = cleanStr.split(options.delimiter, limit);
+    var skipIndex = -1; // Keep track of where the utf8 sentinel was found
+    var i;
+
+    var charset = options.charset;
+    if (options.charsetSentinel) {
+        for (i = 0; i < parts.length; ++i) {
+            if (parts[i].indexOf('utf8=') === 0) {
+                if (parts[i] === charsetSentinel) {
+                    charset = 'utf-8';
+                } else if (parts[i] === isoSentinel) {
+                    charset = 'iso-8859-1';
+                }
+                skipIndex = i;
+                i = parts.length; // The eslint settings do not allow break;
+            }
+        }
+    }
+
+    for (i = 0; i < parts.length; ++i) {
+        if (i === skipIndex) {
+            continue;
+        }
+        var part = parts[i];
+
+        var bracketEqualsPos = part.indexOf(']=');
+        var pos = bracketEqualsPos === -1 ? part.indexOf('=') : bracketEqualsPos + 1;
+
+        var key, val;
+        if (pos === -1) {
+            key = options.decoder(part, defaults.decoder, charset, 'key');
+            val = options.strictNullHandling ? null : '';
+        } else {
+            key = options.decoder(part.slice(0, pos), defaults.decoder, charset, 'key');
+            val = utils.maybeMap(
+                parseArrayValue(part.slice(pos + 1), options),
+                function (encodedVal) {
+                    return options.decoder(encodedVal, defaults.decoder, charset, 'value');
+                }
+            );
+        }
+
+        if (val && options.interpretNumericEntities && charset === 'iso-8859-1') {
+            val = interpretNumericEntities(val);
+        }
+
+        if (part.indexOf('[]=') > -1) {
+            val = isArray(val) ? [val] : val;
+        }
+
+        if (has.call(obj, key)) {
+            obj[key] = utils.combine(obj[key], val);
+        } else {
+            obj[key] = val;
+        }
+    }
+
+    return obj;
+};
+
+var parseObject = function (chain, val, options, valuesParsed) {
+    var leaf = valuesParsed ? val : parseArrayValue(val, options);
+
+    for (var i = chain.length - 1; i >= 0; --i) {
+        var obj;
+        var root = chain[i];
+
+        if (root === '[]' && options.parseArrays) {
+            obj = [].concat(leaf);
+        } else {
+            obj = options.plainObjects ? Object.create(null) : {};
+            var cleanRoot = root.charAt(0) === '[' && root.charAt(root.length - 1) === ']' ? root.slice(1, -1) : root;
+            var index = parseInt(cleanRoot, 10);
+            if (!options.parseArrays && cleanRoot === '') {
+                obj = { 0: leaf };
+            } else if (
+                !isNaN(index)
+                && root !== cleanRoot
+                && String(index) === cleanRoot
+                && index >= 0
+                && (options.parseArrays && index <= options.arrayLimit)
+            ) {
+                obj = [];
+                obj[index] = leaf;
+            } else {
+                obj[cleanRoot] = leaf;
+            }
+        }
+
+        leaf = obj;
+    }
+
+    return leaf;
+};
+
+var parseKeys = function parseQueryStringKeys(givenKey, val, options, valuesParsed) {
+    if (!givenKey) {
+        return;
+    }
+
+    // Transform dot notation to bracket notation
+    var key = options.allowDots ? givenKey.replace(/\.([^.[]+)/g, '[$1]') : givenKey;
+
+    // The regex chunks
+
+    var brackets = /(\[[^[\]]*])/;
+    var child = /(\[[^[\]]*])/g;
+
+    // Get the parent
+
+    var segment = options.depth > 0 && brackets.exec(key);
+    var parent = segment ? key.slice(0, segment.index) : key;
+
+    // Stash the parent if it exists
+
+    var keys = [];
+    if (parent) {
+        // If we aren't using plain objects, optionally prefix keys that would overwrite object prototype properties
+        if (!options.plainObjects && has.call(Object.prototype, parent)) {
+            if (!options.allowPrototypes) {
+                return;
+            }
+        }
+
+        keys.push(parent);
+    }
+
+    // Loop through children appending to the array until we hit depth
+
+    var i = 0;
+    while (options.depth > 0 && (segment = child.exec(key)) !== null && i < options.depth) {
+        i += 1;
+        if (!options.plainObjects && has.call(Object.prototype, segment[1].slice(1, -1))) {
+            if (!options.allowPrototypes) {
+                return;
+            }
+        }
+        keys.push(segment[1]);
+    }
+
+    // If there's a remainder, just add whatever is left
+
+    if (segment) {
+        keys.push('[' + key.slice(segment.index) + ']');
+    }
+
+    return parseObject(keys, val, options, valuesParsed);
+};
+
+var normalizeParseOptions = function normalizeParseOptions(opts) {
+    if (!opts) {
+        return defaults;
+    }
+
+    if (opts.decoder !== null && opts.decoder !== undefined && typeof opts.decoder !== 'function') {
+        throw new TypeError('Decoder has to be a function.');
+    }
+
+    if (typeof opts.charset !== 'undefined' && opts.charset !== 'utf-8' && opts.charset !== 'iso-8859-1') {
+        throw new TypeError('The charset option must be either utf-8, iso-8859-1, or undefined');
+    }
+    var charset = typeof opts.charset === 'undefined' ? defaults.charset : opts.charset;
+
+    return {
+        allowDots: typeof opts.allowDots === 'undefined' ? defaults.allowDots : !!opts.allowDots,
+        allowPrototypes: typeof opts.allowPrototypes === 'boolean' ? opts.allowPrototypes : defaults.allowPrototypes,
+        allowSparse: typeof opts.allowSparse === 'boolean' ? opts.allowSparse : defaults.allowSparse,
+        arrayLimit: typeof opts.arrayLimit === 'number' ? opts.arrayLimit : defaults.arrayLimit,
+        charset: charset,
+        charsetSentinel: typeof opts.charsetSentinel === 'boolean' ? opts.charsetSentinel : defaults.charsetSentinel,
+        comma: typeof opts.comma === 'boolean' ? opts.comma : defaults.comma,
+        decoder: typeof opts.decoder === 'function' ? opts.decoder : defaults.decoder,
+        delimiter: typeof opts.delimiter === 'string' || utils.isRegExp(opts.delimiter) ? opts.delimiter : defaults.delimiter,
+        // eslint-disable-next-line no-implicit-coercion, no-extra-parens
+        depth: (typeof opts.depth === 'number' || opts.depth === false) ? +opts.depth : defaults.depth,
+        ignoreQueryPrefix: opts.ignoreQueryPrefix === true,
+        interpretNumericEntities: typeof opts.interpretNumericEntities === 'boolean' ? opts.interpretNumericEntities : defaults.interpretNumericEntities,
+        parameterLimit: typeof opts.parameterLimit === 'number' ? opts.parameterLimit : defaults.parameterLimit,
+        parseArrays: opts.parseArrays !== false,
+        plainObjects: typeof opts.plainObjects === 'boolean' ? opts.plainObjects : defaults.plainObjects,
+        strictNullHandling: typeof opts.strictNullHandling === 'boolean' ? opts.strictNullHandling : defaults.strictNullHandling
+    };
+};
+
+module.exports = function (str, opts) {
+    var options = normalizeParseOptions(opts);
+
+    if (str === '' || str === null || typeof str === 'undefined') {
+        return options.plainObjects ? Object.create(null) : {};
+    }
+
+    var tempObj = typeof str === 'string' ? parseValues(str, options) : str;
+    var obj = options.plainObjects ? Object.create(null) : {};
+
+    // Iterate over the keys and setup the new object
+
+    var keys = Object.keys(tempObj);
+    for (var i = 0; i < keys.length; ++i) {
+        var key = keys[i];
+        var newObj = parseKeys(key, tempObj[key], options, typeof str === 'string');
+        obj = utils.merge(obj, newObj, options);
+    }
+
+    if (options.allowSparse === true) {
+        return obj;
+    }
+
+    return utils.compact(obj);
+};
+
+
+/***/ }),
+
+/***/ "./node_modules/qs/lib/stringify.js":
+/*!******************************************!*\
+  !*** ./node_modules/qs/lib/stringify.js ***!
+  \******************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var getSideChannel = __webpack_require__(/*! side-channel */ "./node_modules/qs/node_modules/side-channel/index.js");
+var utils = __webpack_require__(/*! ./utils */ "./node_modules/qs/lib/utils.js");
+var formats = __webpack_require__(/*! ./formats */ "./node_modules/qs/lib/formats.js");
+var has = Object.prototype.hasOwnProperty;
+
+var arrayPrefixGenerators = {
+    brackets: function brackets(prefix) {
+        return prefix + '[]';
+    },
+    comma: 'comma',
+    indices: function indices(prefix, key) {
+        return prefix + '[' + key + ']';
+    },
+    repeat: function repeat(prefix) {
+        return prefix;
+    }
+};
+
+var isArray = Array.isArray;
+var push = Array.prototype.push;
+var pushToArray = function (arr, valueOrArray) {
+    push.apply(arr, isArray(valueOrArray) ? valueOrArray : [valueOrArray]);
+};
+
+var toISO = Date.prototype.toISOString;
+
+var defaultFormat = formats['default'];
+var defaults = {
+    addQueryPrefix: false,
+    allowDots: false,
+    charset: 'utf-8',
+    charsetSentinel: false,
+    delimiter: '&',
+    encode: true,
+    encoder: utils.encode,
+    encodeValuesOnly: false,
+    format: defaultFormat,
+    formatter: formats.formatters[defaultFormat],
+    // deprecated
+    indices: false,
+    serializeDate: function serializeDate(date) {
+        return toISO.call(date);
+    },
+    skipNulls: false,
+    strictNullHandling: false
+};
+
+var isNonNullishPrimitive = function isNonNullishPrimitive(v) {
+    return typeof v === 'string'
+        || typeof v === 'number'
+        || typeof v === 'boolean'
+        || typeof v === 'symbol'
+        || typeof v === 'bigint';
+};
+
+var stringify = function stringify(
+    object,
+    prefix,
+    generateArrayPrefix,
+    strictNullHandling,
+    skipNulls,
+    encoder,
+    filter,
+    sort,
+    allowDots,
+    serializeDate,
+    format,
+    formatter,
+    encodeValuesOnly,
+    charset,
+    sideChannel
+) {
+    var obj = object;
+
+    if (sideChannel.has(object)) {
+        throw new RangeError('Cyclic object value');
+    }
+
+    if (typeof filter === 'function') {
+        obj = filter(prefix, obj);
+    } else if (obj instanceof Date) {
+        obj = serializeDate(obj);
+    } else if (generateArrayPrefix === 'comma' && isArray(obj)) {
+        obj = utils.maybeMap(obj, function (value) {
+            if (value instanceof Date) {
+                return serializeDate(value);
+            }
+            return value;
+        });
+    }
+
+    if (obj === null) {
+        if (strictNullHandling) {
+            return encoder && !encodeValuesOnly ? encoder(prefix, defaults.encoder, charset, 'key', format) : prefix;
+        }
+
+        obj = '';
+    }
+
+    if (isNonNullishPrimitive(obj) || utils.isBuffer(obj)) {
+        if (encoder) {
+            var keyValue = encodeValuesOnly ? prefix : encoder(prefix, defaults.encoder, charset, 'key', format);
+            return [formatter(keyValue) + '=' + formatter(encoder(obj, defaults.encoder, charset, 'value', format))];
+        }
+        return [formatter(prefix) + '=' + formatter(String(obj))];
+    }
+
+    var values = [];
+
+    if (typeof obj === 'undefined') {
+        return values;
+    }
+
+    var objKeys;
+    if (generateArrayPrefix === 'comma' && isArray(obj)) {
+        // we need to join elements in
+        objKeys = [{ value: obj.length > 0 ? obj.join(',') || null : undefined }];
+    } else if (isArray(filter)) {
+        objKeys = filter;
+    } else {
+        var keys = Object.keys(obj);
+        objKeys = sort ? keys.sort(sort) : keys;
+    }
+
+    for (var i = 0; i < objKeys.length; ++i) {
+        var key = objKeys[i];
+        var value = typeof key === 'object' && key.value !== undefined ? key.value : obj[key];
+
+        if (skipNulls && value === null) {
+            continue;
+        }
+
+        var keyPrefix = isArray(obj)
+            ? typeof generateArrayPrefix === 'function' ? generateArrayPrefix(prefix, key) : prefix
+            : prefix + (allowDots ? '.' + key : '[' + key + ']');
+
+        sideChannel.set(object, true);
+        var valueSideChannel = getSideChannel();
+        pushToArray(values, stringify(
+            value,
+            keyPrefix,
+            generateArrayPrefix,
+            strictNullHandling,
+            skipNulls,
+            encoder,
+            filter,
+            sort,
+            allowDots,
+            serializeDate,
+            format,
+            formatter,
+            encodeValuesOnly,
+            charset,
+            valueSideChannel
+        ));
+    }
+
+    return values;
+};
+
+var normalizeStringifyOptions = function normalizeStringifyOptions(opts) {
+    if (!opts) {
+        return defaults;
+    }
+
+    if (opts.encoder !== null && opts.encoder !== undefined && typeof opts.encoder !== 'function') {
+        throw new TypeError('Encoder has to be a function.');
+    }
+
+    var charset = opts.charset || defaults.charset;
+    if (typeof opts.charset !== 'undefined' && opts.charset !== 'utf-8' && opts.charset !== 'iso-8859-1') {
+        throw new TypeError('The charset option must be either utf-8, iso-8859-1, or undefined');
+    }
+
+    var format = formats['default'];
+    if (typeof opts.format !== 'undefined') {
+        if (!has.call(formats.formatters, opts.format)) {
+            throw new TypeError('Unknown format option provided.');
+        }
+        format = opts.format;
+    }
+    var formatter = formats.formatters[format];
+
+    var filter = defaults.filter;
+    if (typeof opts.filter === 'function' || isArray(opts.filter)) {
+        filter = opts.filter;
+    }
+
+    return {
+        addQueryPrefix: typeof opts.addQueryPrefix === 'boolean' ? opts.addQueryPrefix : defaults.addQueryPrefix,
+        allowDots: typeof opts.allowDots === 'undefined' ? defaults.allowDots : !!opts.allowDots,
+        charset: charset,
+        charsetSentinel: typeof opts.charsetSentinel === 'boolean' ? opts.charsetSentinel : defaults.charsetSentinel,
+        delimiter: typeof opts.delimiter === 'undefined' ? defaults.delimiter : opts.delimiter,
+        encode: typeof opts.encode === 'boolean' ? opts.encode : defaults.encode,
+        encoder: typeof opts.encoder === 'function' ? opts.encoder : defaults.encoder,
+        encodeValuesOnly: typeof opts.encodeValuesOnly === 'boolean' ? opts.encodeValuesOnly : defaults.encodeValuesOnly,
+        filter: filter,
+        format: format,
+        formatter: formatter,
+        serializeDate: typeof opts.serializeDate === 'function' ? opts.serializeDate : defaults.serializeDate,
+        skipNulls: typeof opts.skipNulls === 'boolean' ? opts.skipNulls : defaults.skipNulls,
+        sort: typeof opts.sort === 'function' ? opts.sort : null,
+        strictNullHandling: typeof opts.strictNullHandling === 'boolean' ? opts.strictNullHandling : defaults.strictNullHandling
+    };
+};
+
+module.exports = function (object, opts) {
+    var obj = object;
+    var options = normalizeStringifyOptions(opts);
+
+    var objKeys;
+    var filter;
+
+    if (typeof options.filter === 'function') {
+        filter = options.filter;
+        obj = filter('', obj);
+    } else if (isArray(options.filter)) {
+        filter = options.filter;
+        objKeys = filter;
+    }
+
+    var keys = [];
+
+    if (typeof obj !== 'object' || obj === null) {
+        return '';
+    }
+
+    var arrayFormat;
+    if (opts && opts.arrayFormat in arrayPrefixGenerators) {
+        arrayFormat = opts.arrayFormat;
+    } else if (opts && 'indices' in opts) {
+        arrayFormat = opts.indices ? 'indices' : 'repeat';
+    } else {
+        arrayFormat = 'indices';
+    }
+
+    var generateArrayPrefix = arrayPrefixGenerators[arrayFormat];
+
+    if (!objKeys) {
+        objKeys = Object.keys(obj);
+    }
+
+    if (options.sort) {
+        objKeys.sort(options.sort);
+    }
+
+    var sideChannel = getSideChannel();
+    for (var i = 0; i < objKeys.length; ++i) {
+        var key = objKeys[i];
+
+        if (options.skipNulls && obj[key] === null) {
+            continue;
+        }
+        pushToArray(keys, stringify(
+            obj[key],
+            key,
+            generateArrayPrefix,
+            options.strictNullHandling,
+            options.skipNulls,
+            options.encode ? options.encoder : null,
+            options.filter,
+            options.sort,
+            options.allowDots,
+            options.serializeDate,
+            options.format,
+            options.formatter,
+            options.encodeValuesOnly,
+            options.charset,
+            sideChannel
+        ));
+    }
+
+    var joined = keys.join(options.delimiter);
+    var prefix = options.addQueryPrefix === true ? '?' : '';
+
+    if (options.charsetSentinel) {
+        if (options.charset === 'iso-8859-1') {
+            // encodeURIComponent('&#10003;'), the "numeric entity" representation of a checkmark
+            prefix += 'utf8=%26%2310003%3B&';
+        } else {
+            // encodeURIComponent('✓')
+            prefix += 'utf8=%E2%9C%93&';
+        }
+    }
+
+    return joined.length > 0 ? prefix + joined : '';
+};
+
+
+/***/ }),
+
+/***/ "./node_modules/qs/lib/utils.js":
+/*!**************************************!*\
+  !*** ./node_modules/qs/lib/utils.js ***!
+  \**************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var formats = __webpack_require__(/*! ./formats */ "./node_modules/qs/lib/formats.js");
+
+var has = Object.prototype.hasOwnProperty;
+var isArray = Array.isArray;
+
+var hexTable = (function () {
+    var array = [];
+    for (var i = 0; i < 256; ++i) {
+        array.push('%' + ((i < 16 ? '0' : '') + i.toString(16)).toUpperCase());
+    }
+
+    return array;
+}());
+
+var compactQueue = function compactQueue(queue) {
+    while (queue.length > 1) {
+        var item = queue.pop();
+        var obj = item.obj[item.prop];
+
+        if (isArray(obj)) {
+            var compacted = [];
+
+            for (var j = 0; j < obj.length; ++j) {
+                if (typeof obj[j] !== 'undefined') {
+                    compacted.push(obj[j]);
+                }
+            }
+
+            item.obj[item.prop] = compacted;
+        }
+    }
+};
+
+var arrayToObject = function arrayToObject(source, options) {
+    var obj = options && options.plainObjects ? Object.create(null) : {};
+    for (var i = 0; i < source.length; ++i) {
+        if (typeof source[i] !== 'undefined') {
+            obj[i] = source[i];
+        }
+    }
+
+    return obj;
+};
+
+var merge = function merge(target, source, options) {
+    /* eslint no-param-reassign: 0 */
+    if (!source) {
+        return target;
+    }
+
+    if (typeof source !== 'object') {
+        if (isArray(target)) {
+            target.push(source);
+        } else if (target && typeof target === 'object') {
+            if ((options && (options.plainObjects || options.allowPrototypes)) || !has.call(Object.prototype, source)) {
+                target[source] = true;
+            }
+        } else {
+            return [target, source];
+        }
+
+        return target;
+    }
+
+    if (!target || typeof target !== 'object') {
+        return [target].concat(source);
+    }
+
+    var mergeTarget = target;
+    if (isArray(target) && !isArray(source)) {
+        mergeTarget = arrayToObject(target, options);
+    }
+
+    if (isArray(target) && isArray(source)) {
+        source.forEach(function (item, i) {
+            if (has.call(target, i)) {
+                var targetItem = target[i];
+                if (targetItem && typeof targetItem === 'object' && item && typeof item === 'object') {
+                    target[i] = merge(targetItem, item, options);
+                } else {
+                    target.push(item);
+                }
+            } else {
+                target[i] = item;
+            }
+        });
+        return target;
+    }
+
+    return Object.keys(source).reduce(function (acc, key) {
+        var value = source[key];
+
+        if (has.call(acc, key)) {
+            acc[key] = merge(acc[key], value, options);
+        } else {
+            acc[key] = value;
+        }
+        return acc;
+    }, mergeTarget);
+};
+
+var assign = function assignSingleSource(target, source) {
+    return Object.keys(source).reduce(function (acc, key) {
+        acc[key] = source[key];
+        return acc;
+    }, target);
+};
+
+var decode = function (str, decoder, charset) {
+    var strWithoutPlus = str.replace(/\+/g, ' ');
+    if (charset === 'iso-8859-1') {
+        // unescape never throws, no try...catch needed:
+        return strWithoutPlus.replace(/%[0-9a-f]{2}/gi, unescape);
+    }
+    // utf-8
+    try {
+        return decodeURIComponent(strWithoutPlus);
+    } catch (e) {
+        return strWithoutPlus;
+    }
+};
+
+var encode = function encode(str, defaultEncoder, charset, kind, format) {
+    // This code was originally written by Brian White (mscdex) for the io.js core querystring library.
+    // It has been adapted here for stricter adherence to RFC 3986
+    if (str.length === 0) {
+        return str;
+    }
+
+    var string = str;
+    if (typeof str === 'symbol') {
+        string = Symbol.prototype.toString.call(str);
+    } else if (typeof str !== 'string') {
+        string = String(str);
+    }
+
+    if (charset === 'iso-8859-1') {
+        return escape(string).replace(/%u[0-9a-f]{4}/gi, function ($0) {
+            return '%26%23' + parseInt($0.slice(2), 16) + '%3B';
+        });
+    }
+
+    var out = '';
+    for (var i = 0; i < string.length; ++i) {
+        var c = string.charCodeAt(i);
+
+        if (
+            c === 0x2D // -
+            || c === 0x2E // .
+            || c === 0x5F // _
+            || c === 0x7E // ~
+            || (c >= 0x30 && c <= 0x39) // 0-9
+            || (c >= 0x41 && c <= 0x5A) // a-z
+            || (c >= 0x61 && c <= 0x7A) // A-Z
+            || (format === formats.RFC1738 && (c === 0x28 || c === 0x29)) // ( )
+        ) {
+            out += string.charAt(i);
+            continue;
+        }
+
+        if (c < 0x80) {
+            out = out + hexTable[c];
+            continue;
+        }
+
+        if (c < 0x800) {
+            out = out + (hexTable[0xC0 | (c >> 6)] + hexTable[0x80 | (c & 0x3F)]);
+            continue;
+        }
+
+        if (c < 0xD800 || c >= 0xE000) {
+            out = out + (hexTable[0xE0 | (c >> 12)] + hexTable[0x80 | ((c >> 6) & 0x3F)] + hexTable[0x80 | (c & 0x3F)]);
+            continue;
+        }
+
+        i += 1;
+        c = 0x10000 + (((c & 0x3FF) << 10) | (string.charCodeAt(i) & 0x3FF));
+        out += hexTable[0xF0 | (c >> 18)]
+            + hexTable[0x80 | ((c >> 12) & 0x3F)]
+            + hexTable[0x80 | ((c >> 6) & 0x3F)]
+            + hexTable[0x80 | (c & 0x3F)];
+    }
+
+    return out;
+};
+
+var compact = function compact(value) {
+    var queue = [{ obj: { o: value }, prop: 'o' }];
+    var refs = [];
+
+    for (var i = 0; i < queue.length; ++i) {
+        var item = queue[i];
+        var obj = item.obj[item.prop];
+
+        var keys = Object.keys(obj);
+        for (var j = 0; j < keys.length; ++j) {
+            var key = keys[j];
+            var val = obj[key];
+            if (typeof val === 'object' && val !== null && refs.indexOf(val) === -1) {
+                queue.push({ obj: obj, prop: key });
+                refs.push(val);
+            }
+        }
+    }
+
+    compactQueue(queue);
+
+    return value;
+};
+
+var isRegExp = function isRegExp(obj) {
+    return Object.prototype.toString.call(obj) === '[object RegExp]';
+};
+
+var isBuffer = function isBuffer(obj) {
+    if (!obj || typeof obj !== 'object') {
+        return false;
+    }
+
+    return !!(obj.constructor && obj.constructor.isBuffer && obj.constructor.isBuffer(obj));
+};
+
+var combine = function combine(a, b) {
+    return [].concat(a, b);
+};
+
+var maybeMap = function maybeMap(val, fn) {
+    if (isArray(val)) {
+        var mapped = [];
+        for (var i = 0; i < val.length; i += 1) {
+            mapped.push(fn(val[i]));
+        }
+        return mapped;
+    }
+    return fn(val);
+};
+
+module.exports = {
+    arrayToObject: arrayToObject,
+    assign: assign,
+    combine: combine,
+    compact: compact,
+    decode: decode,
+    encode: encode,
+    isBuffer: isBuffer,
+    isRegExp: isRegExp,
+    maybeMap: maybeMap,
+    merge: merge
+};
+
+
+/***/ }),
+
+/***/ "./node_modules/qs/node_modules/object-inspect/index.js":
+/*!**************************************************************!*\
+  !*** ./node_modules/qs/node_modules/object-inspect/index.js ***!
+  \**************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+var hasMap = typeof Map === 'function' && Map.prototype;
+var mapSizeDescriptor = Object.getOwnPropertyDescriptor && hasMap ? Object.getOwnPropertyDescriptor(Map.prototype, 'size') : null;
+var mapSize = hasMap && mapSizeDescriptor && typeof mapSizeDescriptor.get === 'function' ? mapSizeDescriptor.get : null;
+var mapForEach = hasMap && Map.prototype.forEach;
+var hasSet = typeof Set === 'function' && Set.prototype;
+var setSizeDescriptor = Object.getOwnPropertyDescriptor && hasSet ? Object.getOwnPropertyDescriptor(Set.prototype, 'size') : null;
+var setSize = hasSet && setSizeDescriptor && typeof setSizeDescriptor.get === 'function' ? setSizeDescriptor.get : null;
+var setForEach = hasSet && Set.prototype.forEach;
+var hasWeakMap = typeof WeakMap === 'function' && WeakMap.prototype;
+var weakMapHas = hasWeakMap ? WeakMap.prototype.has : null;
+var hasWeakSet = typeof WeakSet === 'function' && WeakSet.prototype;
+var weakSetHas = hasWeakSet ? WeakSet.prototype.has : null;
+var hasWeakRef = typeof WeakRef === 'function' && WeakRef.prototype;
+var weakRefDeref = hasWeakRef ? WeakRef.prototype.deref : null;
+var booleanValueOf = Boolean.prototype.valueOf;
+var objectToString = Object.prototype.toString;
+var functionToString = Function.prototype.toString;
+var match = String.prototype.match;
+var bigIntValueOf = typeof BigInt === 'function' ? BigInt.prototype.valueOf : null;
+var gOPS = Object.getOwnPropertySymbols;
+var symToString = typeof Symbol === 'function' && typeof Symbol.iterator === 'symbol' ? Symbol.prototype.toString : null;
+var hasShammedSymbols = typeof Symbol === 'function' && typeof Symbol.iterator === 'object';
+var isEnumerable = Object.prototype.propertyIsEnumerable;
+
+var gPO = (typeof Reflect === 'function' ? Reflect.getPrototypeOf : Object.getPrototypeOf) || (
+    [].__proto__ === Array.prototype // eslint-disable-line no-proto
+        ? function (O) {
+            return O.__proto__; // eslint-disable-line no-proto
+        }
+        : null
+);
+
+var inspectCustom = __webpack_require__(/*! ./util.inspect */ 15).custom;
+var inspectSymbol = inspectCustom && isSymbol(inspectCustom) ? inspectCustom : null;
+var toStringTag = typeof Symbol === 'function' && typeof Symbol.toStringTag !== 'undefined' ? Symbol.toStringTag : null;
+
+module.exports = function inspect_(obj, options, depth, seen) {
+    var opts = options || {};
+
+    if (has(opts, 'quoteStyle') && (opts.quoteStyle !== 'single' && opts.quoteStyle !== 'double')) {
+        throw new TypeError('option "quoteStyle" must be "single" or "double"');
+    }
+    if (
+        has(opts, 'maxStringLength') && (typeof opts.maxStringLength === 'number'
+            ? opts.maxStringLength < 0 && opts.maxStringLength !== Infinity
+            : opts.maxStringLength !== null
+        )
+    ) {
+        throw new TypeError('option "maxStringLength", if provided, must be a positive integer, Infinity, or `null`');
+    }
+    var customInspect = has(opts, 'customInspect') ? opts.customInspect : true;
+    if (typeof customInspect !== 'boolean') {
+        throw new TypeError('option "customInspect", if provided, must be `true` or `false`');
+    }
+
+    if (
+        has(opts, 'indent')
+        && opts.indent !== null
+        && opts.indent !== '\t'
+        && !(parseInt(opts.indent, 10) === opts.indent && opts.indent > 0)
+    ) {
+        throw new TypeError('options "indent" must be "\\t", an integer > 0, or `null`');
+    }
+
+    if (typeof obj === 'undefined') {
+        return 'undefined';
+    }
+    if (obj === null) {
+        return 'null';
+    }
+    if (typeof obj === 'boolean') {
+        return obj ? 'true' : 'false';
+    }
+
+    if (typeof obj === 'string') {
+        return inspectString(obj, opts);
+    }
+    if (typeof obj === 'number') {
+        if (obj === 0) {
+            return Infinity / obj > 0 ? '0' : '-0';
+        }
+        return String(obj);
+    }
+    if (typeof obj === 'bigint') {
+        return String(obj) + 'n';
+    }
+
+    var maxDepth = typeof opts.depth === 'undefined' ? 5 : opts.depth;
+    if (typeof depth === 'undefined') { depth = 0; }
+    if (depth >= maxDepth && maxDepth > 0 && typeof obj === 'object') {
+        return isArray(obj) ? '[Array]' : '[Object]';
+    }
+
+    var indent = getIndent(opts, depth);
+
+    if (typeof seen === 'undefined') {
+        seen = [];
+    } else if (indexOf(seen, obj) >= 0) {
+        return '[Circular]';
+    }
+
+    function inspect(value, from, noIndent) {
+        if (from) {
+            seen = seen.slice();
+            seen.push(from);
+        }
+        if (noIndent) {
+            var newOpts = {
+                depth: opts.depth
+            };
+            if (has(opts, 'quoteStyle')) {
+                newOpts.quoteStyle = opts.quoteStyle;
+            }
+            return inspect_(value, newOpts, depth + 1, seen);
+        }
+        return inspect_(value, opts, depth + 1, seen);
+    }
+
+    if (typeof obj === 'function') {
+        var name = nameOf(obj);
+        var keys = arrObjKeys(obj, inspect);
+        return '[Function' + (name ? ': ' + name : ' (anonymous)') + ']' + (keys.length > 0 ? ' { ' + keys.join(', ') + ' }' : '');
+    }
+    if (isSymbol(obj)) {
+        var symString = hasShammedSymbols ? String(obj).replace(/^(Symbol\(.*\))_[^)]*$/, '$1') : symToString.call(obj);
+        return typeof obj === 'object' && !hasShammedSymbols ? markBoxed(symString) : symString;
+    }
+    if (isElement(obj)) {
+        var s = '<' + String(obj.nodeName).toLowerCase();
+        var attrs = obj.attributes || [];
+        for (var i = 0; i < attrs.length; i++) {
+            s += ' ' + attrs[i].name + '=' + wrapQuotes(quote(attrs[i].value), 'double', opts);
+        }
+        s += '>';
+        if (obj.childNodes && obj.childNodes.length) { s += '...'; }
+        s += '</' + String(obj.nodeName).toLowerCase() + '>';
+        return s;
+    }
+    if (isArray(obj)) {
+        if (obj.length === 0) { return '[]'; }
+        var xs = arrObjKeys(obj, inspect);
+        if (indent && !singleLineValues(xs)) {
+            return '[' + indentedJoin(xs, indent) + ']';
+        }
+        return '[ ' + xs.join(', ') + ' ]';
+    }
+    if (isError(obj)) {
+        var parts = arrObjKeys(obj, inspect);
+        if (parts.length === 0) { return '[' + String(obj) + ']'; }
+        return '{ [' + String(obj) + '] ' + parts.join(', ') + ' }';
+    }
+    if (typeof obj === 'object' && customInspect) {
+        if (inspectSymbol && typeof obj[inspectSymbol] === 'function') {
+            return obj[inspectSymbol]();
+        } else if (typeof obj.inspect === 'function') {
+            return obj.inspect();
+        }
+    }
+    if (isMap(obj)) {
+        var mapParts = [];
+        mapForEach.call(obj, function (value, key) {
+            mapParts.push(inspect(key, obj, true) + ' => ' + inspect(value, obj));
+        });
+        return collectionOf('Map', mapSize.call(obj), mapParts, indent);
+    }
+    if (isSet(obj)) {
+        var setParts = [];
+        setForEach.call(obj, function (value) {
+            setParts.push(inspect(value, obj));
+        });
+        return collectionOf('Set', setSize.call(obj), setParts, indent);
+    }
+    if (isWeakMap(obj)) {
+        return weakCollectionOf('WeakMap');
+    }
+    if (isWeakSet(obj)) {
+        return weakCollectionOf('WeakSet');
+    }
+    if (isWeakRef(obj)) {
+        return weakCollectionOf('WeakRef');
+    }
+    if (isNumber(obj)) {
+        return markBoxed(inspect(Number(obj)));
+    }
+    if (isBigInt(obj)) {
+        return markBoxed(inspect(bigIntValueOf.call(obj)));
+    }
+    if (isBoolean(obj)) {
+        return markBoxed(booleanValueOf.call(obj));
+    }
+    if (isString(obj)) {
+        return markBoxed(inspect(String(obj)));
+    }
+    if (!isDate(obj) && !isRegExp(obj)) {
+        var ys = arrObjKeys(obj, inspect);
+        var isPlainObject = gPO ? gPO(obj) === Object.prototype : obj instanceof Object || obj.constructor === Object;
+        var protoTag = obj instanceof Object ? '' : 'null prototype';
+        var stringTag = !isPlainObject && toStringTag && Object(obj) === obj && toStringTag in obj ? toStr(obj).slice(8, -1) : protoTag ? 'Object' : '';
+        var constructorTag = isPlainObject || typeof obj.constructor !== 'function' ? '' : obj.constructor.name ? obj.constructor.name + ' ' : '';
+        var tag = constructorTag + (stringTag || protoTag ? '[' + [].concat(stringTag || [], protoTag || []).join(': ') + '] ' : '');
+        if (ys.length === 0) { return tag + '{}'; }
+        if (indent) {
+            return tag + '{' + indentedJoin(ys, indent) + '}';
+        }
+        return tag + '{ ' + ys.join(', ') + ' }';
+    }
+    return String(obj);
+};
+
+function wrapQuotes(s, defaultStyle, opts) {
+    var quoteChar = (opts.quoteStyle || defaultStyle) === 'double' ? '"' : "'";
+    return quoteChar + s + quoteChar;
+}
+
+function quote(s) {
+    return String(s).replace(/"/g, '&quot;');
+}
+
+function isArray(obj) { return toStr(obj) === '[object Array]' && (!toStringTag || !(typeof obj === 'object' && toStringTag in obj)); }
+function isDate(obj) { return toStr(obj) === '[object Date]' && (!toStringTag || !(typeof obj === 'object' && toStringTag in obj)); }
+function isRegExp(obj) { return toStr(obj) === '[object RegExp]' && (!toStringTag || !(typeof obj === 'object' && toStringTag in obj)); }
+function isError(obj) { return toStr(obj) === '[object Error]' && (!toStringTag || !(typeof obj === 'object' && toStringTag in obj)); }
+function isString(obj) { return toStr(obj) === '[object String]' && (!toStringTag || !(typeof obj === 'object' && toStringTag in obj)); }
+function isNumber(obj) { return toStr(obj) === '[object Number]' && (!toStringTag || !(typeof obj === 'object' && toStringTag in obj)); }
+function isBoolean(obj) { return toStr(obj) === '[object Boolean]' && (!toStringTag || !(typeof obj === 'object' && toStringTag in obj)); }
+
+// Symbol and BigInt do have Symbol.toStringTag by spec, so that can't be used to eliminate false positives
+function isSymbol(obj) {
+    if (hasShammedSymbols) {
+        return obj && typeof obj === 'object' && obj instanceof Symbol;
+    }
+    if (typeof obj === 'symbol') {
+        return true;
+    }
+    if (!obj || typeof obj !== 'object' || !symToString) {
+        return false;
+    }
+    try {
+        symToString.call(obj);
+        return true;
+    } catch (e) {}
+    return false;
+}
+
+function isBigInt(obj) {
+    if (!obj || typeof obj !== 'object' || !bigIntValueOf) {
+        return false;
+    }
+    try {
+        bigIntValueOf.call(obj);
+        return true;
+    } catch (e) {}
+    return false;
+}
+
+var hasOwn = Object.prototype.hasOwnProperty || function (key) { return key in this; };
+function has(obj, key) {
+    return hasOwn.call(obj, key);
+}
+
+function toStr(obj) {
+    return objectToString.call(obj);
+}
+
+function nameOf(f) {
+    if (f.name) { return f.name; }
+    var m = match.call(functionToString.call(f), /^function\s*([\w$]+)/);
+    if (m) { return m[1]; }
+    return null;
+}
+
+function indexOf(xs, x) {
+    if (xs.indexOf) { return xs.indexOf(x); }
+    for (var i = 0, l = xs.length; i < l; i++) {
+        if (xs[i] === x) { return i; }
+    }
+    return -1;
+}
+
+function isMap(x) {
+    if (!mapSize || !x || typeof x !== 'object') {
+        return false;
+    }
+    try {
+        mapSize.call(x);
+        try {
+            setSize.call(x);
+        } catch (s) {
+            return true;
+        }
+        return x instanceof Map; // core-js workaround, pre-v2.5.0
+    } catch (e) {}
+    return false;
+}
+
+function isWeakMap(x) {
+    if (!weakMapHas || !x || typeof x !== 'object') {
+        return false;
+    }
+    try {
+        weakMapHas.call(x, weakMapHas);
+        try {
+            weakSetHas.call(x, weakSetHas);
+        } catch (s) {
+            return true;
+        }
+        return x instanceof WeakMap; // core-js workaround, pre-v2.5.0
+    } catch (e) {}
+    return false;
+}
+
+function isWeakRef(x) {
+    if (!weakRefDeref || !x || typeof x !== 'object') {
+        return false;
+    }
+    try {
+        weakRefDeref.call(x);
+        return true;
+    } catch (e) {}
+    return false;
+}
+
+function isSet(x) {
+    if (!setSize || !x || typeof x !== 'object') {
+        return false;
+    }
+    try {
+        setSize.call(x);
+        try {
+            mapSize.call(x);
+        } catch (m) {
+            return true;
+        }
+        return x instanceof Set; // core-js workaround, pre-v2.5.0
+    } catch (e) {}
+    return false;
+}
+
+function isWeakSet(x) {
+    if (!weakSetHas || !x || typeof x !== 'object') {
+        return false;
+    }
+    try {
+        weakSetHas.call(x, weakSetHas);
+        try {
+            weakMapHas.call(x, weakMapHas);
+        } catch (s) {
+            return true;
+        }
+        return x instanceof WeakSet; // core-js workaround, pre-v2.5.0
+    } catch (e) {}
+    return false;
+}
+
+function isElement(x) {
+    if (!x || typeof x !== 'object') { return false; }
+    if (typeof HTMLElement !== 'undefined' && x instanceof HTMLElement) {
+        return true;
+    }
+    return typeof x.nodeName === 'string' && typeof x.getAttribute === 'function';
+}
+
+function inspectString(str, opts) {
+    if (str.length > opts.maxStringLength) {
+        var remaining = str.length - opts.maxStringLength;
+        var trailer = '... ' + remaining + ' more character' + (remaining > 1 ? 's' : '');
+        return inspectString(str.slice(0, opts.maxStringLength), opts) + trailer;
+    }
+    // eslint-disable-next-line no-control-regex
+    var s = str.replace(/(['\\])/g, '\\$1').replace(/[\x00-\x1f]/g, lowbyte);
+    return wrapQuotes(s, 'single', opts);
+}
+
+function lowbyte(c) {
+    var n = c.charCodeAt(0);
+    var x = {
+        8: 'b',
+        9: 't',
+        10: 'n',
+        12: 'f',
+        13: 'r'
+    }[n];
+    if (x) { return '\\' + x; }
+    return '\\x' + (n < 0x10 ? '0' : '') + n.toString(16).toUpperCase();
+}
+
+function markBoxed(str) {
+    return 'Object(' + str + ')';
+}
+
+function weakCollectionOf(type) {
+    return type + ' { ? }';
+}
+
+function collectionOf(type, size, entries, indent) {
+    var joinedEntries = indent ? indentedJoin(entries, indent) : entries.join(', ');
+    return type + ' (' + size + ') {' + joinedEntries + '}';
+}
+
+function singleLineValues(xs) {
+    for (var i = 0; i < xs.length; i++) {
+        if (indexOf(xs[i], '\n') >= 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function getIndent(opts, depth) {
+    var baseIndent;
+    if (opts.indent === '\t') {
+        baseIndent = '\t';
+    } else if (typeof opts.indent === 'number' && opts.indent > 0) {
+        baseIndent = Array(opts.indent + 1).join(' ');
+    } else {
+        return null;
+    }
+    return {
+        base: baseIndent,
+        prev: Array(depth + 1).join(baseIndent)
+    };
+}
+
+function indentedJoin(xs, indent) {
+    if (xs.length === 0) { return ''; }
+    var lineJoiner = '\n' + indent.prev + indent.base;
+    return lineJoiner + xs.join(',' + lineJoiner) + '\n' + indent.prev;
+}
+
+function arrObjKeys(obj, inspect) {
+    var isArr = isArray(obj);
+    var xs = [];
+    if (isArr) {
+        xs.length = obj.length;
+        for (var i = 0; i < obj.length; i++) {
+            xs[i] = has(obj, i) ? inspect(obj[i], obj) : '';
+        }
+    }
+    var syms = typeof gOPS === 'function' ? gOPS(obj) : [];
+    var symMap;
+    if (hasShammedSymbols) {
+        symMap = {};
+        for (var k = 0; k < syms.length; k++) {
+            symMap['$' + syms[k]] = syms[k];
+        }
+    }
+
+    for (var key in obj) { // eslint-disable-line no-restricted-syntax
+        if (!has(obj, key)) { continue; } // eslint-disable-line no-restricted-syntax, no-continue
+        if (isArr && String(Number(key)) === key && key < obj.length) { continue; } // eslint-disable-line no-restricted-syntax, no-continue
+        if (hasShammedSymbols && symMap['$' + key] instanceof Symbol) {
+            // this is to prevent shammed Symbols, which are stored as strings, from being included in the string key section
+            continue; // eslint-disable-line no-restricted-syntax, no-continue
+        } else if ((/[^\w$]/).test(key)) {
+            xs.push(inspect(key, obj) + ': ' + inspect(obj[key], obj));
+        } else {
+            xs.push(key + ': ' + inspect(obj[key], obj));
+        }
+    }
+    if (typeof gOPS === 'function') {
+        for (var j = 0; j < syms.length; j++) {
+            if (isEnumerable.call(obj, syms[j])) {
+                xs.push('[' + inspect(syms[j]) + ']: ' + inspect(obj[syms[j]], obj));
+            }
+        }
+    }
+    return xs;
+}
+
+
+/***/ }),
+
+/***/ "./node_modules/qs/node_modules/side-channel/index.js":
+/*!************************************************************!*\
+  !*** ./node_modules/qs/node_modules/side-channel/index.js ***!
+  \************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var GetIntrinsic = __webpack_require__(/*! get-intrinsic */ "./node_modules/get-intrinsic/index.js");
+var callBound = __webpack_require__(/*! call-bind/callBound */ "./node_modules/call-bind/callBound.js");
+var inspect = __webpack_require__(/*! object-inspect */ "./node_modules/qs/node_modules/object-inspect/index.js");
+
+var $TypeError = GetIntrinsic('%TypeError%');
+var $WeakMap = GetIntrinsic('%WeakMap%', true);
+var $Map = GetIntrinsic('%Map%', true);
+
+var $weakMapGet = callBound('WeakMap.prototype.get', true);
+var $weakMapSet = callBound('WeakMap.prototype.set', true);
+var $weakMapHas = callBound('WeakMap.prototype.has', true);
+var $mapGet = callBound('Map.prototype.get', true);
+var $mapSet = callBound('Map.prototype.set', true);
+var $mapHas = callBound('Map.prototype.has', true);
+
+/*
+ * This function traverses the list returning the node corresponding to the
+ * given key.
+ *
+ * That node is also moved to the head of the list, so that if it's accessed
+ * again we don't need to traverse the whole list. By doing so, all the recently
+ * used nodes can be accessed relatively quickly.
+ */
+var listGetNode = function (list, key) { // eslint-disable-line consistent-return
+	for (var prev = list, curr; (curr = prev.next) !== null; prev = curr) {
+		if (curr.key === key) {
+			prev.next = curr.next;
+			curr.next = list.next;
+			list.next = curr; // eslint-disable-line no-param-reassign
+			return curr;
+		}
+	}
+};
+
+var listGet = function (objects, key) {
+	var node = listGetNode(objects, key);
+	return node && node.value;
+};
+var listSet = function (objects, key, value) {
+	var node = listGetNode(objects, key);
+	if (node) {
+		node.value = value;
+	} else {
+		// Prepend the new node to the beginning of the list
+		objects.next = { // eslint-disable-line no-param-reassign
+			key: key,
+			next: objects.next,
+			value: value
+		};
+	}
+};
+var listHas = function (objects, key) {
+	return !!listGetNode(objects, key);
+};
+
+module.exports = function getSideChannel() {
+	var $wm;
+	var $m;
+	var $o;
+	var channel = {
+		assert: function (key) {
+			if (!channel.has(key)) {
+				throw new $TypeError('Side channel does not contain ' + inspect(key));
+			}
+		},
+		get: function (key) { // eslint-disable-line consistent-return
+			if ($WeakMap && key && (typeof key === 'object' || typeof key === 'function')) {
+				if ($wm) {
+					return $weakMapGet($wm, key);
+				}
+			} else if ($Map) {
+				if ($m) {
+					return $mapGet($m, key);
+				}
+			} else {
+				if ($o) { // eslint-disable-line no-lonely-if
+					return listGet($o, key);
+				}
+			}
+		},
+		has: function (key) {
+			if ($WeakMap && key && (typeof key === 'object' || typeof key === 'function')) {
+				if ($wm) {
+					return $weakMapHas($wm, key);
+				}
+			} else if ($Map) {
+				if ($m) {
+					return $mapHas($m, key);
+				}
+			} else {
+				if ($o) { // eslint-disable-line no-lonely-if
+					return listHas($o, key);
+				}
+			}
+			return false;
+		},
+		set: function (key, value) {
+			if ($WeakMap && key && (typeof key === 'object' || typeof key === 'function')) {
+				if (!$wm) {
+					$wm = new $WeakMap();
+				}
+				$weakMapSet($wm, key, value);
+			} else if ($Map) {
+				if (!$m) {
+					$m = new $Map();
+				}
+				$mapSet($m, key, value);
+			} else {
+				if (!$o) {
+					/*
+					 * Initialize the linked list as an empty node, so that we don't have
+					 * to special-case handling of the first node: we can always refer to
+					 * it as (previous node).next, instead of something like (list).head
+					 */
+					$o = { key: {}, next: null };
+				}
+				listSet($o, key, value);
+			}
+		}
+	};
+	return channel;
+};
 
 
 /***/ }),
@@ -279450,17 +281586,17 @@ var useAffectedProductsRetriever = function useAffectedProductsRetriever() {
 };
 var useMasterState = function useMasterState(user) {
   var _useState3 = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])({
+    toSoftDelete: [],
+    toUpsert: [],
     loading: true,
     products: [],
     affectedProducts: [],
     planstatus: [],
     selectedPlanStatus: 0,
+    designations: [],
     departments: [],
-    selectedDepartments: [],
     sections: [],
-    selectedSections: [],
-    teams: [],
-    selectedTeams: []
+    teams: []
   }),
       _useState4 = _slicedToArray(_useState3, 2),
       state = _useState4[0],
@@ -279470,7 +281606,7 @@ var useMasterState = function useMasterState(user) {
     var mounted = true;
 
     _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee2() {
-      var _yield$Http$get, data, status, products, planstatus, departments, _yield$Http$get2, sections, _yield$Http$get3, teams;
+      var _yield$Http$get, data, status, products, planstatus, designations;
 
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee2$(_context2) {
         while (1) {
@@ -279484,28 +281620,18 @@ var useMasterState = function useMasterState(user) {
               _yield$Http$get = _context2.sent;
               data = _yield$Http$get.data;
               status = _yield$Http$get.status;
-              products = data.products, planstatus = data.planstatus, departments = data.departments;
-              _context2.next = 9;
-              return _Http__WEBPACK_IMPORTED_MODULE_2__["default"].get('/api/department/{dep_id}/sections', {
-                params: {
-                  dep_id: user.DepartmentCode
-                }
-              });
-
-            case 9:
-              _yield$Http$get2 = _context2.sent;
-              sections = _yield$Http$get2.data;
-              _context2.next = 13;
-              return _Http__WEBPACK_IMPORTED_MODULE_2__["default"].get('/api/department/{dep_id}/section/{sec_id}/teams', {
-                params: {
-                  dep_id: user.DepartmentCode,
-                  sec_id: user.SectionCode
-                }
-              });
-
-            case 13:
-              _yield$Http$get3 = _context2.sent;
-              teams = _yield$Http$get3.data;
+              products = data.products, planstatus = data.planstatus, designations = data.designations; // const { data: sections } = await Http.get('/api/department/{dep_id}/sections', {
+              // 	params: { dep_id: user.DepartmentCode }
+              // });
+              // const { data: teams } = await Http.get(
+              // 	'/api/department/{dep_id}/section/{sec_id}/teams',
+              // 	{
+              // 		params: {
+              // 			dep_id: user.DepartmentCode,
+              // 			sec_id: user.SectionCode
+              // 		}
+              // 	}
+              // );
 
               if (mounted && status == 200) {
                 setState(function (prevState) {
@@ -279513,21 +281639,29 @@ var useMasterState = function useMasterState(user) {
                     loading: false,
                     products: products,
                     planstatus: planstatus,
-                    departments: departments,
-                    sections: sections,
-                    teams: teams,
-                    selectedDepartments: [user.DepartmentCode],
-                    selectedSections: [user.SectionCode],
-                    selectedTeams: [user.TeamCode]
+                    designations: designations,
+                    departments: _.uniqBy(designations.map(function (item) {
+                      return item.departments;
+                    }), 'DepartmentCode'),
+                    sections: _.uniqBy(designations.filter(function (item) {
+                      return item.DepartmentCode == user.DepartmentCode;
+                    }).map(function (item) {
+                      return item.sections;
+                    }), 'SectionCode'),
+                    teams: _.uniqBy(designations.filter(function (item) {
+                      return item.DepartmentCode == user.DepartmentCode && item.SectionCode == user.SectionCode;
+                    }).map(function (item) {
+                      return item.teams;
+                    }), 'TeamCode')
                   });
                 });
               }
 
-              _context2.next = 21;
+              _context2.next = 13;
               break;
 
-            case 18:
-              _context2.prev = 18;
+            case 10:
+              _context2.prev = 10;
               _context2.t0 = _context2["catch"](0);
 
               if (_Http__WEBPACK_IMPORTED_MODULE_2__["default"].isCancel(_context2.t0)) {
@@ -279536,12 +281670,12 @@ var useMasterState = function useMasterState(user) {
                 console.error(_context2.t0);
               }
 
-            case 21:
+            case 13:
             case "end":
               return _context2.stop();
           }
         }
-      }, _callee2, null, [[0, 18]]);
+      }, _callee2, null, [[0, 10]]);
     }))();
 
     return function () {
@@ -279589,124 +281723,6 @@ export const fetchProducts = async (setProducts = null, products = null) => {
 
 	return response.data;
 }; */
-
-/***/ }),
-
-/***/ "./resources/js/api/status.js":
-/*!************************************!*\
-  !*** ./resources/js/api/status.js ***!
-  \************************************/
-/*! exports provided: completeDetailsStatus */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "completeDetailsStatus", function() { return completeDetailsStatus; });
-/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/regenerator */ "./node_modules/@babel/runtime/regenerator/index.js");
-/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _Http__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Http */ "./resources/js/Http.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _utils_diffDate__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/diffDate */ "./resources/js/utils/diffDate.js");
-
-
-function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
-
-function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
-
-function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
-
-function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
-
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-
-function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
-
-function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
-
-function _iterableToArrayLimit(arr, i) { if (typeof Symbol === "undefined" || !(Symbol.iterator in Object(arr))) return; var _arr = []; var _n = true; var _d = false; var _e = undefined; try { for (var _i = arr[Symbol.iterator](), _s; !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"] != null) _i["return"](); } finally { if (_d) throw _e; } } return _arr; }
-
-function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
-
-function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
-
-function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
-
-
-
-
-
-var completeDetailsStatus = /*#__PURE__*/function () {
-  var _ref = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee(record, details) {
-    var _details$rev_no$split, _details$rev_no$split2, firstDigit, secondDigit, _yield$Http$get, products, status, statusWithProductKey;
-
-    return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee$(_context) {
-      while (1) {
-        switch (_context.prev = _context.next) {
-          case 0:
-            _details$rev_no$split = details === null || details === void 0 ? void 0 : details.rev_no.split('-'), _details$rev_no$split2 = _slicedToArray(_details$rev_no$split, 2), firstDigit = _details$rev_no$split2[0], secondDigit = _details$rev_no$split2[1]; // const [firstIndex] = details.rev_no.split('-');
-
-            _context.next = 3;
-            return _Http__WEBPACK_IMPORTED_MODULE_2__["default"].get( // `/api/henkou/plans/${details.customer_code}/products/${record.affected_id}/logs`
-            "api/henkou/plans/".concat(details.customer_code, "/revision/").concat(firstDigit, "/product/").concat(record.affected_id) // `/api/henkou/plans/${details.customer_code}/product/id/${record.affected_id}`
-            // `/api/henkou/plans/${details.customer_code}/products/${details.id}`
-            );
-
-          case 3:
-            _yield$Http$get = _context.sent;
-            products = _yield$Http$get.data;
-            status = _yield$Http$get.status;
-
-            if (!(status == 200)) {
-              _context.next = 9;
-              break;
-            }
-
-            statusWithProductKey = products.map(function ( // { affected_product, ...item }
-            item, index) {
-              // console.log(affected_product);
-              // console.log(affected_product, item);
-              // const { product, sequence_no } = affected_product;
-              // const { department, section, team, product_name } = product;
-              return _objectSpread(_objectSpread({
-                disableHistory: products.length == index + 1 ? false : true,
-                status_index: index + 1
-              }, item), {}, {
-                // logs: item.log ? item.log : item.logs,
-                days_in_process: isNaN(moment__WEBPACK_IMPORTED_MODULE_3___default()(item.start_date).diff(item.finished_date)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_4__["default"])(item.start_date, item.finished_date) // product_key: affectedProducts.find((el) => el.id == item.affected_id)
-                // 	? product
-                // 		? product.find(
-                // 				(el) =>
-                // 					el.id ==
-                // 					affectedProducts.find((el) => el.id == item.affected_id)
-                // 						.product_category_id
-                // 		  ).product_key
-                // 		: null
-                // 	: null,
-                // department: department.DepartmentName,
-                // section: section.SectionName,
-                // team: team.TeamName,
-                // sequence: sequence_no,
-                // product_name: product_name
-
-              });
-            });
-            return _context.abrupt("return", statusWithProductKey);
-
-          case 9:
-          case "end":
-            return _context.stop();
-        }
-      }
-    }, _callee);
-  }));
-
-  return function completeDetailsStatus(_x, _x2) {
-    return _ref.apply(this, arguments);
-  };
-}();
 
 /***/ }),
 
@@ -280077,19 +282093,26 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var antd__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! antd */ "./node_modules/antd/es/index.js");
 /* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/index.js");
+/* harmony import */ var _utils_diffDate__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../utils/diffDate */ "./resources/js/utils/diffDate.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_4__);
+
+
 
 
 
 var Option = antd__WEBPACK_IMPORTED_MODULE_1__["Select"].Option;
 var TextArea = antd__WEBPACK_IMPORTED_MODULE_1__["Input"].TextArea;
 
-var ActionHeaders = function ActionHeaders(handleActionStatus, handleActionDetails, handleActionPending, checkIfOwner, pendingItems) {
+var ActionHeaders = function ActionHeaders(handleOnClickProcessTime, handleProcessDetails, showPendingModal, checkIfOwner, pendingItems) {
   return [{
     title: 'No.',
-    dataIndex: 'status_index',
     key: '1',
     width: 30,
-    align: 'center'
+    align: 'center',
+    render: function render(_, row, index) {
+      return index + 1;
+    }
   }, {
     title: 'Updated By',
     key: '2',
@@ -280123,9 +282146,9 @@ var ActionHeaders = function ActionHeaders(handleActionStatus, handleActionDetai
     render: function render(text, row, index) {
       return text ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("b", null, text) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         type: "primary",
-        disabled: !row.received_date || row.disableHistory || row.assessment_id !== 1 || checkIfOwner(row),
+        disabled: !row.received_date || row.assessment_id !== 1 || checkIfOwner(row),
         onClick: function onClick() {
-          return handleActionStatus(row, 'start_date');
+          return handleOnClickProcessTime(row, 'start_date');
         },
         shape: "circle",
         icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_2__["PlayCircleOutlined"], null)
@@ -280150,7 +282173,7 @@ var ActionHeaders = function ActionHeaders(handleActionStatus, handleActionDetai
         // }
         ,
         onClick: function onClick() {
-          return handleActionPending(row);
+          return showPendingModal(row);
         },
         shape: "circle",
         icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_2__["ClockCircleOutlined"], null)
@@ -280165,11 +282188,12 @@ var ActionHeaders = function ActionHeaders(handleActionStatus, handleActionDetai
     render: function render(text, row, index) {
       return text ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("b", null, text) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         type: "primary",
-        disabled: !row.start_date || !row.received_date || pendingItems.some(function (item) {
-          return !item.start || !item.resume;
-        }) || row.disableHistory || checkIfOwner(row),
+        disabled: !row.start_date || !row.received_date || (pendingItems === null || pendingItems === void 0 ? void 0 : pendingItems.some(function (item) {
+          return item.start && !item.resume;
+        })) || // row.disableHistory ||
+        checkIfOwner(row),
         onClick: function onClick() {
-          return handleActionStatus(row, 'finished_date');
+          return handleOnClickProcessTime(row, 'finished_date');
         },
         shape: "circle",
         icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_2__["PauseCircleOutlined"], null)
@@ -280178,9 +282202,11 @@ var ActionHeaders = function ActionHeaders(handleActionStatus, handleActionDetai
   }, {
     title: 'Duration',
     key: '8',
-    dataIndex: 'days_in_process',
     align: 'center',
-    width: 70
+    width: 70,
+    render: function render(_, row) {
+      return isNaN(moment__WEBPACK_IMPORTED_MODULE_4___default()(row.start_date).diff(row.finished_date)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_3__["default"])(row.start_date, row.finished_date);
+    }
   }, {
     title: 'Henkou Details',
     key: '9',
@@ -280190,10 +282216,10 @@ var ActionHeaders = function ActionHeaders(handleActionStatus, handleActionDetai
     render: function render(text, row) {
       return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(TextArea, {
         value: text,
-        disabled: row.resume && row.start ? true :  false || row.disableHistory || checkIfOwner(row),
+        disabled: row.resume && row.start ? true :  false || checkIfOwner(row),
         bordered: false,
         onChange: function onChange(value) {
-          return handleActionDetails(row, value);
+          return handleProcessDetails(row, value);
         },
         autoSize: {
           minRows: 1,
@@ -280232,8 +282258,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _HenkouComponents_PendingHeaders__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../HenkouComponents/PendingHeaders */ "./resources/js/components/HenkouComponents/PendingHeaders.js");
 /* harmony import */ var _Legend__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../Legend */ "./resources/js/components/Legend.js");
 /* harmony import */ var _ActionHeaders__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./ActionHeaders */ "./resources/js/components/HenkouComponents/ActionHeaders.js");
-/* harmony import */ var _api_status__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../../api/status */ "./resources/js/api/status.js");
-/* harmony import */ var _utils_diffDate__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../../utils/diffDate */ "./resources/js/utils/diffDate.js");
+/* harmony import */ var _utils_diffDate__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../../utils/diffDate */ "./resources/js/utils/diffDate.js");
 
 
 function _objectWithoutProperties(source, excluded) { if (source == null) return {}; var target = _objectWithoutPropertiesLoose(source, excluded); var key, i; if (Object.getOwnPropertySymbols) { var sourceSymbolKeys = Object.getOwnPropertySymbols(source); for (i = 0; i < sourceSymbolKeys.length; i++) { key = sourceSymbolKeys[i]; if (excluded.indexOf(key) >= 0) continue; if (!Object.prototype.propertyIsEnumerable.call(source, key)) continue; target[key] = source[key]; } } return target; }
@@ -280289,7 +282314,6 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 /* Utilities */
 
 
-
 /* Utilities */
 
 var Search = antd__WEBPACK_IMPORTED_MODULE_5__["Input"].Search,
@@ -280303,9 +282327,9 @@ var HenkouContainer = function HenkouContainer(_ref) {
       user = _ref.user;
   var plan = props.plan,
       assessment = props.assessment,
-      products = props.products,
       logs = props.logs,
-      productsByFirstIndex = props.productsByFirstIndex;
+      productsByFirstIndex = props.productsByFirstIndex,
+      fetchingProducts = props.fetchingProducts;
 
   var _useState = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])({
     showCollapse: false,
@@ -280318,20 +282342,21 @@ var HenkouContainer = function HenkouContainer(_ref) {
     searchingHenkou: false,
     savingHenkou: false,
     // MODAL
-    pendingProductsModalTitle: '',
+    pendingProcessModalTitle: '',
     attachmentModalTitle: '',
     processModalTitle: '',
     attachmentModal: false,
-    pendingProductsModal: false,
+    pendingProcessModal: false,
     processModal: false
   }),
       _useState2 = _slicedToArray(_useState, 2),
       state = _useState2[0],
       setState = _useState2[1];
 
-  var pendingProductsModalTitle = state.pendingProductsModalTitle,
-      pendingProductsModal = state.pendingProductsModal,
+  var pendingProcessModalTitle = state.pendingProcessModalTitle,
+      pendingProcessModal = state.pendingProcessModal,
       attachmentModalTitle = state.attachmentModalTitle,
+      attachmentModal = state.attachmentModal,
       processModalTitle = state.processModalTitle,
       processModal = state.processModal,
       showCollapse = state.showCollapse,
@@ -280342,58 +282367,33 @@ var HenkouContainer = function HenkouContainer(_ref) {
       pendingProcess = state.pendingProcess,
       editedPendingProcess = state.editedPendingProcess,
       process = state.process,
-      selectOption = state.selectOption; // const [showCollapse, setShowCollapse] = useState(false);
-  // const [showDetails, setExpand] = useState(false);
-  // const [row, setRow] = useState({});
+      selectOption = state.selectOption;
+  Object(react__WEBPACK_IMPORTED_MODULE_1__["useEffect"])(function () {
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        process: productsByFirstIndex // .map((item, index) => {
+        // 	return {
+        // 		disableHistory: products.length == index + 1 ? false : true,
+        // 		product_id: index + 1,
+        // 		...item,
+        // 		days_in_process: isNaN(moment(item.start_date).diff(item.finished_date))
+        // 			? ''
+        // 			: durationAsString(item.start_date, item.finished_date)
+        // 	};
+        // })
 
-  var _useState3 = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])({
-    pendingTitle: '',
-    attachmentTitle: '',
-    actionTitle: '',
-    attachmentModal: false,
-    pendingModal: false,
-    actionModal: false
-  }),
-      _useState4 = _slicedToArray(_useState3, 2),
-      isVisible = _useState4[0],
-      setVisibilty = _useState4[1]; // const [onSearchLoading, setOnSearchLoading] = useState(false);
-  // const [confirmLoading, setConfirmLoading] = useState(false);
-  // const [attachments, setAttachments] = useState([]);
-
-
-  var _useState5 = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])([]),
-      _useState6 = _slicedToArray(_useState5, 2),
-      pendingItems = _useState6[0],
-      setPendingItems = _useState6[1];
-
-  var _useState7 = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])([]),
-      _useState8 = _slicedToArray(_useState7, 2),
-      editedPendingItems = _useState8[0],
-      setEditedPendingItems = _useState8[1];
-
-  var _useState9 = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])([]),
-      _useState10 = _slicedToArray(_useState9, 2),
-      actionItems = _useState10[0],
-      setActionItems = _useState10[1];
-
-  var _useState11 = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])([]),
-      _useState12 = _slicedToArray(_useState11, 2),
-      options = _useState12[0],
-      setOptions = _useState12[1];
+      });
+    });
+  }, [productsByFirstIndex]);
 
   var _Form$useForm = antd__WEBPACK_IMPORTED_MODULE_5__["Form"].useForm(),
       _Form$useForm2 = _slicedToArray(_Form$useForm, 1),
       form = _Form$useForm2[0];
-  /* HENKOU PROCESS */
-  // const uniqueProducts = _.uniqBy(concatenatedProducts, (obj) => obj.product_key);
-
 
   var checkIfOwner = function checkIfOwner(record) {
-    if (record.is_rechecking && record.assessment_id == 1 // record.section == rest.user.SectionName &&
-    // record.team == rest.user.TeamName
-    ) {
-        return false;
-      } else if (record.affected_product.product_category.designations.some(function (designation) {
+    if (record.is_rechecking && record.assessment_id == 1) {
+      return false;
+    } else if (record.affected_product.product_category.designations.some(function (designation) {
       return designation.department_id == user.DepartmentCode;
     }) && !record.is_rechecking) {
       return false;
@@ -280402,76 +282402,106 @@ var HenkouContainer = function HenkouContainer(_ref) {
     }
   };
 
-  var handleActionStatus = function handleActionStatus(record, key) {
-    var isPendingItems = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
+  var handleOnClickPendingProcessTime = function handleOnClickPendingProcessTime(record, key) {
+    var productIndex = pendingProcess.findIndex(function (item) {
+      return item.pending_index == record.pending_index;
+    });
     record[key] = moment__WEBPACK_IMPORTED_MODULE_2___default()().utc().local().format('YYYY-MM-DD HH:mm:ss');
 
-    if (isPendingItems) {
-      if (key == 'start') {
-        record.isItemStarted = true;
+    if (key == 'start') {
+      record.isItemStarted = true;
+    }
+
+    if (key == 'resume') {
+      // const diff_seconds = moment(row.start).diff(row.resume, 'seconds');
+      // const ms = moment(row.resume, 'YYYY-MM-DD HH:mm:ss').diff(
+      // 	moment(row.start, 'YYYY-MM-DD HH:mm:ss')
+      // );
+      // const d = moment.duration(ms);
+      record.resume_date = record[key]; // record.updated_by = user.employee;
+
+      record.duration = isNaN(moment__WEBPACK_IMPORTED_MODULE_2___default()(record.start).diff(record.resume)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_12__["default"])(record.start, record.resume); // setRow({ ...row });
+      // row.pending_id = row.pending_id + 1;
+    }
+
+    pendingProcess[productIndex] = record;
+    pendingProcess[productIndex].updated_by = user.EmployeeCode;
+    console.log(pendingProcess[productIndex], 'peakabooooo!');
+
+    if (record.pending_id) {
+      // const editedItem = [];
+      if (editedPendingProcess.findIndex(function (item) {
+        item.pending_index == record.pending_index;
+      }) == -1) {
+        // editedItem.push(record);
+        setState(function (prevState) {
+          return _objectSpread(_objectSpread({}, prevState), {}, {
+            editedPendingProcess: [_objectSpread({}, record)]
+          });
+        });
+      } else {
+        editedPendingProcess[record.pending_index] = record;
+        setState(function (prevState) {
+          return _objectSpread(_objectSpread({}, prevState), {}, {
+            editedPendingProcess: [_objectSpread({}, record)]
+          });
+        });
       }
+    }
 
-      if (key == 'resume') {
-        // const diff_seconds = moment(row.start).diff(row.resume, 'seconds');
-        // const ms = moment(row.resume, 'YYYY-MM-DD HH:mm:ss').diff(
-        // 	moment(row.start, 'YYYY-MM-DD HH:mm:ss')
-        // );
-        // const d = moment.duration(ms);
-        record.resume_date = row[key];
-        record.duration = isNaN(moment__WEBPACK_IMPORTED_MODULE_2___default()(record.start).diff(record.resume)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_13__["default"])(record.start, record.resume);
-        setRow(_objectSpread({}, row)); // row.pending_id = row.pending_id + 1;
-      }
+    var clonePendingProcess = _toConsumableArray(pendingProcess);
 
-      pendingItems[pendingItems.findIndex(function (item) {
-        return item.pending_index == record.pending_index;
-      })] = record;
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        pendingProcess: clonePendingProcess
+      });
+    });
+  };
 
-      if (record.pending_id) {
-        var editedItem = [];
+  var handleOnClickProcessTime = function handleOnClickProcessTime(record, key) {
+    // console.error(record);
+    var productIndex = process.findIndex(function (item) {
+      return item.id == record.id;
+    });
+    record[key] = moment__WEBPACK_IMPORTED_MODULE_2___default()().utc().local().format('YYYY-MM-DD HH:mm:ss');
 
-        if (editedPendingItems.findIndex(function (item) {
-          item.pending_index == record.pending_index;
-        }) == -1) {
-          editedItem.push(record);
-          setEditedPendingItems(editedItem);
-        } else {
-          editedItem[editedPendingItems.findIndex(function (item) {
-            item.pending_index == record.pending_index;
-          })] = record;
-          setEditedPendingItems(editedItem);
+    if (key == 'finished_date') {
+      // row.received_date = moment().format('YYYY-MM-DD HH:mm:ss');
+      record.days_in_process = isNaN(moment__WEBPACK_IMPORTED_MODULE_2___default()(record.start_date).diff(record.finished_date)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_12__["default"])(record.start_date, record.finished_date); // setRow({ ...row });
+    }
+
+    process[productIndex] = record;
+    console.log(process[productIndex], 'peakabooooo!'); // console.log
+
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        process: process
+      });
+    });
+  };
+
+  var handleOnChangeAssessment = /*#__PURE__*/function () {
+    var _ref2 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee(value, key, record) {
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee$(_context) {
+        while (1) {
+          switch (_context.prev = _context.next) {
+            case 0:
+              record[key] = value;
+              _context.next = 3;
+              return events.handleUpdateAssessment(record);
+
+            case 3:
+            case "end":
+              return _context.stop();
+          }
         }
-      }
+      }, _callee);
+    }));
 
-      var clonePendingItems = _toConsumableArray(pendingItems);
-
-      setPendingItems(clonePendingItems);
-    } else {
-      if (key == 'finished_date') {
-        // row.received_date = moment().format('YYYY-MM-DD HH:mm:ss');
-        record.days_in_process = isNaN(moment__WEBPACK_IMPORTED_MODULE_2___default()(record.start_date).diff(record.finished_date)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_13__["default"])(record.start_date, record.finished_date); // setRow({ ...row });
-      }
-
-      actionItems[actionItems.findIndex(function (item) {
-        return item.status_index == record.status_index;
-      })] = record; // console.log
-
-      var cloneActionItems = _toConsumableArray(actionItems);
-
-      setActionItems(cloneActionItems);
-    }
-  };
-
-  var handleEventStatus = function handleEventStatus(e, key, record) {
-    if (key == 'assessment_id') {
-      record[key] = e;
-    } else if (key == 'log') {
-      record[key] = e.target.value;
-    } else if (key == 'start_date' || key == 'finished_date') {
-      record[key] = moment__WEBPACK_IMPORTED_MODULE_2___default()().utc().local().format('YYYY-MM-DD HH:mm:ss');
-    }
-
-    events.handleUpdate(plan, record, key);
-  };
+    return function handleOnChangeAssessment(_x, _x2, _x3) {
+      return _ref2.apply(this, arguments);
+    };
+  }();
   /* HENKOU PROCESS */
 
   /*  */
@@ -280488,22 +282518,22 @@ var HenkouContainer = function HenkouContainer(_ref) {
   };
 
   var onEnter = /*#__PURE__*/function () {
-    var _ref2 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee(e) {
+    var _ref3 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee2(e) {
       var result;
-      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee$(_context) {
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee2$(_context2) {
         while (1) {
-          switch (_context.prev = _context.next) {
+          switch (_context2.prev = _context2.next) {
             case 0:
               setState(function (prevState) {
                 return _objectSpread(_objectSpread({}, prevState), {}, {
                   searchingHenkou: true
                 });
               });
-              _context.next = 3;
+              _context2.next = 3;
               return events.handleEvent(e.target.value);
 
             case 3:
-              result = _context.sent;
+              result = _context2.sent;
               result == 'found' ? setState(function (prevState) {
                 return _objectSpread(_objectSpread({}, prevState), {}, {
                   showPlanDetails: true,
@@ -280523,14 +282553,14 @@ var HenkouContainer = function HenkouContainer(_ref) {
 
             case 6:
             case "end":
-              return _context.stop();
+              return _context2.stop();
           }
         }
-      }, _callee);
+      }, _callee2);
     }));
 
-    return function onEnter(_x) {
-      return _ref2.apply(this, arguments);
+    return function onEnter(_x4) {
+      return _ref3.apply(this, arguments);
     };
   }();
   /*  */
@@ -280538,105 +282568,91 @@ var HenkouContainer = function HenkouContainer(_ref) {
   /* PENDING MODAL */
 
 
-  var handleActionPending = /*#__PURE__*/function () {
-    var _ref3 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee2(record) {
-      var pendings, affected_product, rest, product_name;
-      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee2$(_context2) {
+  var showPendingModal = /*#__PURE__*/function () {
+    var _ref4 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee3(record) {
+      var affected_product, rest, updated_by, pendingProcess, updated_at, created_at, employee, product, pendings, prop, product_name, pendingProducts;
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee3$(_context3) {
         while (1) {
-          switch (_context2.prev = _context2.next) {
+          switch (_context3.prev = _context3.next) {
             case 0:
-              pendings = record.pendings, affected_product = record.affected_product, rest = _objectWithoutProperties(record, ["pendings", "affected_product"]);
-              product_name = affected_product.product_category.product_name; // console.log(record);
+              affected_product = record.affected_product, rest = _objectWithoutProperties(record, ["affected_product"]);
+              updated_by = rest.updated_by, pendingProcess = rest.pendings, updated_at = rest.updated_at, created_at = rest.created_at, employee = rest.employee, product = _objectWithoutProperties(rest, ["updated_by", "pendings", "updated_at", "created_at", "employee"]);
+              pendings = affected_product.pendings, prop = _objectWithoutProperties(affected_product, ["pendings"]);
+              product_name = affected_product.product_category.product_name;
+              console.log(rest, 'rest');
+              console.log(prop, 'prop');
+              console.log(pendings, 'pendings');
 
-              console.log(rest, 'resrsrst'); // const pendingResource = await Http.get(
-              // 	`api/henkou/plans/pending/${plan.customer_code}/${record.affected_id}`
-              // );
+              if ((pendings === null || pendings === void 0 ? void 0 : pendings.length) > 0) {
+                console.log(pendings[pendings.length - 1]);
 
-              setState(function (prevState) {
-                return _objectSpread(_objectSpread({}, prevState), {}, {
-                  pendingProductsModalTitle: product_name,
-                  pendingProductsModal: true,
-                  pendingProcess: pendings.length > 0 ? pendings : [_objectSpread(_objectSpread({
+                if (pendings[pendings.length - 1].resume_date) {
+                  pendingProducts = [].concat(_toConsumableArray(pendings === null || pendings === void 0 ? void 0 : pendings.map(function (item, index) {
+                    return _objectSpread(_objectSpread({}, prop === null || prop === void 0 ? void 0 : prop.product_category), {}, {
+                      pending_id: item.id,
+                      pending_index: index + 1,
+                      start: item.start_date,
+                      resume: item.resume_date
+                    }, item);
+                  })), [_objectSpread(_objectSpread({
+                    product_category: prop === null || prop === void 0 ? void 0 : prop.product_category
+                  }, product), {}, {
                     pending_id: null,
-                    pending_index: 1,
+                    pending_index: pendings.length + 1,
                     start: '',
                     reason: '',
                     remarks: '',
                     borrow_details: '',
                     resume: '',
-                    duration: ''
-                  }, rest), {}, {
+                    duration: '',
                     updated_by: ''
-                  })]
+                  })]);
+                  setState(function (prevState) {
+                    return _objectSpread(_objectSpread({}, prevState), {}, {
+                      pendingProcessModalTitle: product_name,
+                      pendingProcessModal: true,
+                      pendingProcess: pendingProducts
+                    });
+                  });
+                } else {
+                  setState(function (prevState) {
+                    return _objectSpread(_objectSpread({}, prevState), {}, {
+                      pendingProcessModalTitle: product_name,
+                      pendingProcessModal: true,
+                      pendingProcess: pendings === null || pendings === void 0 ? void 0 : pendings.map(function (item, index) {
+                        return _objectSpread(_objectSpread({}, prop === null || prop === void 0 ? void 0 : prop.product_category), {}, {
+                          pending_id: item.id,
+                          pending_index: index + 1,
+                          start: item.start_date,
+                          resume: item.resume_date
+                        }, item);
+                      })
+                    });
+                  });
+                }
+              } else {
+                setState(function (prevState) {
+                  return _objectSpread(_objectSpread({}, prevState), {}, {
+                    pendingProcessModalTitle: product_name,
+                    pendingProcessModal: true,
+                    pendingProcess: [_objectSpread(_objectSpread({
+                      product_category: prop === null || prop === void 0 ? void 0 : prop.product_category
+                    }, product), {}, {
+                      pending_id: null,
+                      pending_index: 1,
+                      start: '',
+                      reason: '',
+                      remarks: '',
+                      borrow_details: '',
+                      resume: '',
+                      duration: '',
+                      updated_by: ''
+                    })]
+                  });
                 });
-              }); // if (pendings.length == 0) {
-              // 	if (pendingProcess.length == 0) {
-              // 		// setPendingItems([]);
-              // 		let pending = [];
-              // 		for (let i = 0; i < 1; i++) {
-              // 			pending.push({
-              // 				pending_id: null,
-              // 				pending_index: i + 1,
-              // 				rev_no: plan.rev_no,
-              // 				customer_code: plan.customer_code,
-              // 				start: '',
-              // 				reason: '',
-              // 				remarks: '',
-              // 				borrow_details: '',
-              // 				resume: '',
-              // 				duration: '',
-              // 				...record,
-              // 				updated_by: user.EmployeeCode
-              // 			});
-              // 		}
-              // 		setPendingItems(pending);
-              // 	}
-              // } else if (pendingItems.length == 0) {
-              // 	setPendingItems((prevState) => {
-              // 		return [
-              // 			...prevState,
-              // 			pendingResource.data.map((item, index) => {
-              // 				return {
-              // 					pending_id: item.id,
-              // 					pending_index: index + 1,
-              // 					start: item.start_date,
-              // 					resume: item.resume_date,
-              // 					...item,
-              // 					id: item.status_id
-              // 				};
-              // 			})
-              // 		];
-              // 	});
-              // }
-              // setRow({ ...row });
-              // setVisibilty({ ...isVisible, pendingModal: true });
+              }
 
-            case 4:
-            case "end":
-              return _context2.stop();
-          }
-        }
-      }, _callee2);
-    }));
-
-    return function handleActionPending(_x2) {
-      return _ref3.apply(this, arguments);
-    };
-  }();
-
-  var handlePendingOk = /*#__PURE__*/function () {
-    var _ref4 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee3() {
-      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee3$(_context3) {
-        while (1) {
-          switch (_context3.prev = _context3.next) {
-            case 0:
-              setVisibilty(_objectSpread(_objectSpread({}, isVisible), {}, {
-                pendingModal: false
-              })); // setPendingItems([]);
-              // setRow({ ...row, disableFinish: false });
-              // setRow({});
-
-            case 1:
+            case 8:
             case "end":
               return _context3.stop();
           }
@@ -280644,35 +282660,55 @@ var HenkouContainer = function HenkouContainer(_ref) {
       }, _callee3);
     }));
 
-    return function handlePendingOk() {
+    return function showPendingModal(_x5) {
       return _ref4.apply(this, arguments);
+    };
+  }();
+
+  var handlePendingOk = /*#__PURE__*/function () {
+    var _ref5 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee4() {
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee4$(_context4) {
+        while (1) {
+          switch (_context4.prev = _context4.next) {
+            case 0:
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  pendingProcessModal: false
+                });
+              });
+
+            case 1:
+            case "end":
+              return _context4.stop();
+          }
+        }
+      }, _callee4);
+    }));
+
+    return function handlePendingOk() {
+      return _ref5.apply(this, arguments);
     };
   }();
 
   var handlePendingCancel = function handlePendingCancel() {
     setState(function (prevState) {
       return _objectSpread(_objectSpread({}, prevState), {}, {
-        // pendingProductsModalTitle: product_name,
-        pendingProductsModal: false,
-        pendingProcess: prevState.pendingProcess.filter(function (item) {
-          return item.pending_id;
-        })
+        pendingProcessModal: false // pendingProcess: prevState.pendingProcess.filter((item) => item.pending_id)
+
       });
-    }); // const filterPendingItems = pendingItems.filter((item) => item.pending_id);
-    // setPendingItems(filterPendingItems);
-    // setRow({});
+    });
   };
 
-  var addPendingItems = function addPendingItems(record) {
-    function getMaxPendingID() {
-      return pendingItems.reduce(function (max, obj) {
-        return obj.pending_index > max ? obj.pending_index : max;
-      }, pendingItems[0].pending_index);
-    }
-
-    pendingItems.push(_objectSpread({
+  var addPendingItems = function addPendingItems() {
+    // function getMaxPendingID() {
+    // 	return pendingProcess.reduce(
+    // 		(max, obj) => (obj.pending_index > max ? obj.pending_index : max),
+    // 		pendingProcess[0].pending_index
+    // 	);
+    // }
+    pendingProcess.push({
       pending_id: null,
-      pending_index: getMaxPendingID() + 1,
+      pending_index: pendingProcess.length + 1,
       rev_no: plan.rev_no,
       customer_code: plan.customer_code,
       updated_by: user.EmployeeCode,
@@ -280681,50 +282717,67 @@ var HenkouContainer = function HenkouContainer(_ref) {
       borrow_details: '',
       remarks: '',
       resume: '',
-      duration: ''
-    }, record));
+      duration: '' // ...record
 
-    var cloneItems = _toConsumableArray(pendingItems);
+    });
 
-    setPendingItems(cloneItems);
+    var clonePendingProcess = _toConsumableArray(pendingProcess);
+
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        pendingProcess: clonePendingProcess
+      });
+    });
   };
 
-  var handleActionDetails = function handleActionDetails(record, e) {
+  var handleProcessDetails = function handleProcessDetails(record, e) {
+    var productIndex = process.findIndex(function (item) {
+      return item.id == record.id;
+    });
     record.log = e.target.value;
-    actionItems[actionItems.findIndex(function (item) {
-      return item.status_index == record.status_index;
-    })] = record;
+    process[productIndex] = record; // const cloneProcess = [...process];
 
-    var cloneActionItems = _toConsumableArray(actionItems);
-
-    setActionItems(cloneActionItems);
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        process: process
+      });
+    });
   };
 
-  var handleReasonInput = function handleReasonInput(record, key, e) {
-    record[key] = e.target.value;
-    pendingItems[pendingItems.findIndex(function (item) {
+  var handlePendingReasonInput = function handlePendingReasonInput(record, key, e) {
+    var productIndex = pendingProcess.findIndex(function (item) {
       return item.pending_index == record.pending_index;
-    })] = record;
+    });
+    record[key] = e.target.value;
+    pendingProcess[productIndex] = record;
+    pendingProcess[productIndex].updated_by = user.EmployeeCode;
 
     if (record.pending_id) {
-      var editedItem = [];
-
-      if (editedPendingItems.findIndex(function (item) {
+      if (editedPendingProcess.findIndex(function (item) {
         item.pending_index == record.pending_index;
       }) == -1) {
-        editedItem.push(record);
-        setEditedPendingItems(editedItem);
+        setState(function (prevState) {
+          return _objectSpread(_objectSpread({}, prevState), {}, {
+            editedPendingProcess: [_objectSpread({}, record)]
+          });
+        });
       } else {
-        editedItem[editedPendingItems.findIndex(function (item) {
-          item.pending_index == record.pending_index;
-        })] = record;
-        setEditedPendingItems(editedItem);
+        editedPendingProcess[record.pending_index] = record;
+        setState(function (prevState) {
+          return _objectSpread(_objectSpread({}, prevState), {}, {
+            editedPendingProcess: [_objectSpread({}, record)]
+          });
+        });
       }
     }
 
-    var clonePendingItems = _toConsumableArray(pendingItems);
+    var clonePendingProcess = _toConsumableArray(pendingProcess);
 
-    setPendingItems(clonePendingItems);
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        pendingProcess: clonePendingProcess
+      });
+    });
   };
   /* PENDING MODAL */
 
@@ -280732,54 +282785,56 @@ var HenkouContainer = function HenkouContainer(_ref) {
 
 
   var attachmentModalOk = function attachmentModalOk() {
-    setVisibilty(_objectSpread(_objectSpread({}, isVisible), {}, {
-      attachmentModal: false
-    }));
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        attachmentModal: false
+      });
+    });
   };
 
   var attachmentModalCancel = function attachmentModalCancel() {
-    setVisibilty(_objectSpread(_objectSpread({}, isVisible), {}, {
-      attachmentModal: false
-    }));
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        attachmentModal: false
+      });
+    });
   };
 
   var handleAttachmentModal = /*#__PURE__*/function () {
-    var _ref5 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee4() {
+    var _ref6 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee5() {
       var _yield$Http$get, data, status;
 
-      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee4$(_context4) {
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee5$(_context5) {
         while (1) {
-          switch (_context4.prev = _context4.next) {
+          switch (_context5.prev = _context5.next) {
             case 0:
-              _context4.next = 2;
+              _context5.next = 2;
               return _Http__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/henkou/attachments/".concat(plan.id));
 
             case 2:
-              _yield$Http$get = _context4.sent;
+              _yield$Http$get = _context5.sent;
               data = _yield$Http$get.data;
               status = _yield$Http$get.status;
 
               if (status == 200) {
                 setState(function (prevState) {
                   return _objectSpread(_objectSpread({}, prevState), {}, {
-                    attachments: data
+                    attachments: data,
+                    attachmentModal: true
                   });
                 });
-                setVisibilty(_objectSpread(_objectSpread({}, isVisible), {}, {
-                  attachmentModal: true
-                }));
               }
 
             case 6:
             case "end":
-              return _context4.stop();
+              return _context5.stop();
           }
         }
-      }, _callee4);
+      }, _callee5);
     }));
 
     return function handleAttachmentModal() {
-      return _ref5.apply(this, arguments);
+      return _ref6.apply(this, arguments);
     };
   }();
   /* ATTACHMENT MODAL */
@@ -280788,24 +282843,18 @@ var HenkouContainer = function HenkouContainer(_ref) {
 
 
   var handleAction = /*#__PURE__*/function () {
-    var _ref6 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee5(record) {
+    var _ref7 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee6(record) {
       var pendings, product_name;
-      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee5$(_context5) {
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee6$(_context6) {
         while (1) {
-          switch (_context5.prev = _context5.next) {
+          switch (_context6.prev = _context6.next) {
             case 0:
-              console.log(record);
-              pendings = record.pendings;
-              product_name = record.affected_product.product_category.product_name; // console.log(record);
-              // const pendingResource = await Http.get(
-              // 	`api/henkou/plans/pending/${plan.customer_code}/${record.affected_id}`
-              // );
-
+              console.log(record, 'younggoooooooood');
+              pendings = record.affected_product.pendings;
+              product_name = record.affected_product.product_category.product_name;
               setState(function (prevState) {
                 return _objectSpread(_objectSpread({}, prevState), {}, {
-                  processModal: true,
-                  processModalTitle: product_name,
-                  pendingProcess: pendings.map(function (item, index) {
+                  pendingProcess: (pendings === null || pendings === void 0 ? void 0 : pendings.length) > 0 ? pendings === null || pendings === void 0 ? void 0 : pendings.map(function (item, index) {
                     return _objectSpread(_objectSpread({
                       pending_id: item.id,
                       pending_index: index + 1,
@@ -280814,148 +282863,33 @@ var HenkouContainer = function HenkouContainer(_ref) {
                     }, item), {}, {
                       id: item.status_id
                     });
-                  }),
-                  process: productsByFirstIndex.filter(function (item) {
+                  }) : [_objectSpread(_objectSpread({}, record), {}, {
+                    pending_id: null,
+                    pending_index: 1,
+                    start: '',
+                    reason: '',
+                    remarks: '',
+                    borrow_details: '',
+                    resume: '',
+                    duration: '',
+                    updated_by: ''
+                  })],
+                  process: process.filter(function (item) {
                     return item.affected_id == record.affected_id;
                   }).map(function (item, index) {
                     return _objectSpread(_objectSpread({
-                      disableHistory: products.length == index + 1 ? false : true,
-                      status_index: index + 1
+                      // disableHistory: products.length == index + 1 ? false : true,
+                      product_id: index + 1
                     }, item), {}, {
-                      days_in_process: isNaN(moment__WEBPACK_IMPORTED_MODULE_2___default()(item.start_date).diff(item.finished_date)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_13__["default"])(item.start_date, item.finished_date)
+                      days_in_process: isNaN(moment__WEBPACK_IMPORTED_MODULE_2___default()(item.start_date).diff(item.finished_date)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_12__["default"])(item.start_date, item.finished_date)
                     });
-                  })
+                  }),
+                  processModalTitle: product_name,
+                  processModal: true
                 });
-              }); // setPendingItems(
-              // 	pendings.map((item, index) => {
-              // 		return {
-              // 			pending_id: item.id,
-              // 			pending_index: index + 1,
-              // 			start: item.start_date,
-              // 			resume: item.resume_date,
-              // 			...item,
-              // 			id: item.status_id
-              // 		};
-              // 	})
-              // );
-              // setActionItems(
-              // 	productsByFirstIndex
-              // 		.map((item, index) => {
-              // 			return {
-              // 				disableHistory: products.length == index + 1 ? false : true,
-              // 				status_index: index + 1,
-              // 				...item,
-              // 				days_in_process: isNaN(moment(item.start_date).diff(item.finished_date))
-              // 					? ''
-              // 					: durationAsString(item.start_date, item.finished_date)
-              // 			};
-              // 		})
-              // 		.filter((item) => item.affected_id == record.affected_id)
-              // );
-              // setActionItems(await completeDetailsStatus(record, plan));
-              // setRow(record);
-              // setVisibilty({ ...isVisible, actionModal: true });
-
-            case 4:
-            case "end":
-              return _context5.stop();
-          }
-        }
-      }, _callee5);
-    }));
-
-    return function handleAction(_x3) {
-      return _ref6.apply(this, arguments);
-    };
-  }();
-
-  var handleActionOk = /*#__PURE__*/function () {
-    var _ref7 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee6() {
-      var insertNewPendingItems, getMaxActionID, response, _response;
-
-      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee6$(_context6) {
-        while (1) {
-          switch (_context6.prev = _context6.next) {
-            case 0:
-              getMaxActionID = function _getMaxActionID() {
-                return actionItems.reduce(function (max, obj) {
-                  return obj.status_index > max ? obj.status_index : max;
-                }, actionItems[0].status_index);
-              };
-
-              setConfirmLoading(true);
-              insertNewPendingItems = pendingItems.filter(function (item) {
-                return !item.pending_id && (item.start || item.resume || item.reason);
               });
 
-              if (!(pendingItems.some(function (row) {
-                return row.reason.match(/borrow form/gi) && !row.pending_id;
-              }) || pendingItems.some(function (row) {
-                return row.reason.match(/borrow/gi) && !row.pending_id;
-              }))) {
-                _context6.next = 9;
-                break;
-              }
-
-              events.handleBorrow(plan, actionItems[getMaxActionID() - 1]);
-              _context6.next = 7;
-              return events.consolidatedHenkouLogs(plan);
-
-            case 7:
-              _context6.next = 10;
-              break;
-
-            case 9:
-              events.handleUpdateWithDetails(plan, actionItems[getMaxActionID() - 1]);
-
-            case 10:
-              if (!(insertNewPendingItems.length > 0)) {
-                _context6.next = 18;
-                break;
-              }
-
-              _context6.next = 13;
-              return _Http__WEBPACK_IMPORTED_MODULE_3__["default"].post('/api/henkou/plans/pending', insertNewPendingItems);
-
-            case 13:
-              response = _context6.sent;
-              _context6.next = 16;
-              return events.consolidatedHenkouLogs(plan);
-
-            case 16:
-              _context6.next = 24;
-              break;
-
-            case 18:
-              if (!(editedPendingItems.length > 0)) {
-                _context6.next = 24;
-                break;
-              }
-
-              _context6.next = 21;
-              return _Http__WEBPACK_IMPORTED_MODULE_3__["default"].post('/api/henkou/plans/pending', editedPendingItems);
-
-            case 21:
-              _response = _context6.sent;
-              _context6.next = 24;
-              return events.consolidatedHenkouLogs(plan);
-
-            case 24:
-              // }
-              // const filteredPendingItems = pendingItems.filter((item) => {
-              // 	return item.start || item.resume || item.reason;
-              // });
-              // if (filteredPendingItems.length > 0) {
-              // 	const response = await Http.post('/api/henkou/pending', filteredPendingItems);
-              // }
-              setConfirmLoading(false);
-              setVisibilty(_objectSpread(_objectSpread({}, isVisible), {}, {
-                actionModal: false
-              }));
-              setPendingItems([]);
-              setRow({});
-
-            case 28:
+            case 4:
             case "end":
               return _context6.stop();
           }
@@ -280963,8 +282897,69 @@ var HenkouContainer = function HenkouContainer(_ref) {
       }, _callee6);
     }));
 
-    return function handleActionOk() {
+    return function handleAction(_x6) {
       return _ref7.apply(this, arguments);
+    };
+  }();
+
+  var handleActionOk = /*#__PURE__*/function () {
+    var _ref8 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee7() {
+      var insertNewPendingItems, processLatestRevision;
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee7$(_context7) {
+        while (1) {
+          switch (_context7.prev = _context7.next) {
+            case 0:
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  savingHenkou: true
+                });
+              });
+              insertNewPendingItems = pendingProcess.filter(function (item) {
+                return !item.pending_id && (item.start || item.resume || item.reason);
+              });
+              processLatestRevision = process.reduce(function (max, obj) {
+                return obj.product_id > max ? obj.product_id : max;
+              }, process[0].product_id);
+              console.log(process, 'processssss');
+
+              if (insertNewPendingItems.length > 0) {
+                _Http__WEBPACK_IMPORTED_MODULE_3__["default"].post('/api/henkou/plans/pending', insertNewPendingItems); // await events.consolidatedHenkouLogs(plan);
+              } else if (editedPendingProcess.length > 0) {
+                _Http__WEBPACK_IMPORTED_MODULE_3__["default"].post('/api/henkou/plans/pending', editedPendingProcess); // await events.consolidatedHenkouLogs(plan);
+              }
+
+              if ((pendingProcess === null || pendingProcess === void 0 ? void 0 : pendingProcess.some(function (row) {
+                var _row$reason;
+
+                return ((_row$reason = row.reason) === null || _row$reason === void 0 ? void 0 : _row$reason.match(/borrow form/gi)) && !row.pending_id;
+              })) || (pendingProcess === null || pendingProcess === void 0 ? void 0 : pendingProcess.some(function (row) {
+                var _row$reason2;
+
+                return ((_row$reason2 = row.reason) === null || _row$reason2 === void 0 ? void 0 : _row$reason2.match(/borrow/gi)) && !row.pending_id;
+              }))) {
+                events.handleBorrow(process[processLatestRevision - 1]); // await events.consolidatedHenkouLogs(plan);
+              } else {
+                events.handleUpdateProduct(process[processLatestRevision - 1]);
+              }
+
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  savingHenkou: false,
+                  processModal: false,
+                  pendingProcess: []
+                });
+              });
+
+            case 7:
+            case "end":
+              return _context7.stop();
+          }
+        }
+      }, _callee7);
+    }));
+
+    return function handleActionOk() {
+      return _ref8.apply(this, arguments);
     };
   }();
 
@@ -280972,54 +282967,19 @@ var HenkouContainer = function HenkouContainer(_ref) {
     setState(function (prevState) {
       return _objectSpread(_objectSpread({}, prevState), {}, {
         processModal: false,
-        pendingProcess: [] // process: productsByFirstIndex
-        // 	.map((item, index) => {
-        // 		return {
-        // 			disableHistory: products.length == index + 1 ? false : true,
-        // 			status_index: index + 1,
-        // 			...item,
-        // 			days_in_process: isNaN(moment(item.start_date).diff(item.finished_date))
-        // 				? ''
-        // 				: durationAsString(item.start_date, item.finished_date)
-        // 		};
-        // 	})
-        // 	.filter((item) => item.affected_id == record.affected_id)
-
+        process: productsByFirstIndex,
+        pendingProcess: []
       });
     });
-  }; // const filteredStatus = (status) => {
-  // 	const filterStatus = status.filter((item) => item.product_name == row.product_name);
-  // 	const statusWithProductKey = filterStatus.map((item, index) => {
-  // 		return {
-  // 			status_index: index + 1,
-  // 			...item,
-  // 			logs: item.log ? item.log : item.logs,
-  // 			days_in_process: isNaN(moment(item.start_date).diff(item.finished_date))
-  // 				? ''
-  // 				: durationAsString(item.start_date, item.finished_date),
-  // 			product_key: affectedProducts.find((el) => el.id == item.affected_id)
-  // 				? product
-  // 					? product.find(
-  // 							(el) =>
-  // 								el.id ==
-  // 								affectedProducts.find((el) => el.id == item.affected_id)
-  // 									.product_category_id
-  // 					  ).product_key
-  // 					: null
-  // 				: null
-  // 		};
-  // 	});
-  // 	const uniqueStatusByProductKey = _.uniqBy(statusWithProductKey, (obj) => obj.product_name);
-  // 	return uniqueStatusByProductKey;
-  // };
+  };
 
-  /* ACTION MODAL */
-
-
-  var onFocus = function onFocus(value) {
+  var onFocus = function onFocus(value, key, record) {
+    console.log(user, 'focus on me');
     setState(function (prevState) {
       return _objectSpread(_objectSpread({}, prevState), {}, {
-        selectOption: !value ? [] : [{
+        selectOption: !value || record.product_category.designations.some(function (item) {
+          return item.department_id == user.DepartmentCode || item.section_id == user.SectionCode;
+        }) ? [] : [{
           value: 'Borrow Form'
         }]
       });
@@ -281027,20 +282987,21 @@ var HenkouContainer = function HenkouContainer(_ref) {
   };
 
   var onSelect = function onSelect(value, key, record) {
+    console.dir(record);
+    var productIndex = pendingProcess.findIndex(function (item) {
+      return item.pending_index == record.pending_index;
+    });
     record[key] = value; // console.log(value, key, record, 'Onselect');
 
-    pendingItems[pendingItems.findIndex(function (item) {
-      return item.pending_index == record.pending_index;
-    })] = record;
+    pendingProcess[productIndex] = record;
+    pendingProcess[productIndex].updated_by = record;
 
-    var clonePendingItems = _toConsumableArray(pendingItems);
+    var clonePendingProcess = _toConsumableArray(pendingProcess);
 
-    setPendingItems(clonePendingItems);
-  };
-
-  var checkPendingOngoing = function checkPendingOngoing(record) {
-    _Http__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/pending/detail_id/".concat(record.detail_id, "/affected_id/").concat(record.affected_id)).then(function (res) {
-      return setPendingItems(res.data);
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        pendingProcess: clonePendingProcess
+      });
     });
   };
 
@@ -281132,20 +283093,22 @@ var HenkouContainer = function HenkouContainer(_ref) {
     }).map(function (stat, index) {
       if (stat.log) {
         if (index == 0) {
-          return "".concat(moment__WEBPACK_IMPORTED_MODULE_2___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), " Registered By:").concat(stat.updated_by, "(").concat(stat.rev_no, "):   ").concat(stat.log);
+          var _stat$employee;
+
+          return "".concat(moment__WEBPACK_IMPORTED_MODULE_2___default()(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), " Registered By:").concat(stat === null || stat === void 0 ? void 0 : (_stat$employee = stat.employee) === null || _stat$employee === void 0 ? void 0 : _stat$employee.EmployeeName, "(").concat(stat.rev_no, "):   ").concat(stat.log);
         } else {
-          return "\n".concat(moment__WEBPACK_IMPORTED_MODULE_2___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):   ").concat(stat.log);
+          return "\n".concat(moment__WEBPACK_IMPORTED_MODULE_2___default()(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):   ").concat(stat.log);
         }
       } else if (stat.borrow_details) {
         if (index == 0) {
-          return "".concat(moment__WEBPACK_IMPORTED_MODULE_2___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):   ").concat(stat.borrow_details);
+          return "".concat(moment__WEBPACK_IMPORTED_MODULE_2___default()(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):  ").concat(stat.borrow_details);
         } else {
-          return "\n".concat(moment__WEBPACK_IMPORTED_MODULE_2___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):   ").concat(stat.borrow_details);
+          return "\n".concat(moment__WEBPACK_IMPORTED_MODULE_2___default()(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):  ").concat(stat.borrow_details);
         }
       }
     }).join('') : '',
     rows: 5
-  })))), products.length > 0 && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("div", {
+  })))), productsByFirstIndex.length > 0 && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("div", {
     style: {
       padding: 5
     }
@@ -281172,26 +283135,30 @@ var HenkouContainer = function HenkouContainer(_ref) {
     },
     columns: Object(_HenkouComponents_HenkouStatusHeader__WEBPACK_IMPORTED_MODULE_7__["henkouStatusHeader"])(assessment, {
       handleAction: handleAction,
-      handleEventStatus: handleEventStatus
-    }, checkIfOwner, products, pendingItems),
+      handleOnChangeAssessment: handleOnChangeAssessment
+    }, checkIfOwner, productsByFirstIndex.filter(function (item) {
+      return item.rev_no == plan.rev_no;
+    }), fetchingProducts),
     bordered: true,
     pagination: false,
-    dataSource: products.map(function (item) {
+    dataSource: productsByFirstIndex.filter(function (item) {
+      return item.rev_no == plan.rev_no;
+    }).map(function (item, index) {
       return _objectSpread(_objectSpread({}, item), {}, {
-        days_in_process: isNaN(moment__WEBPACK_IMPORTED_MODULE_2___default()(item.start_date).diff(item.finished_date)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_13__["default"])(item.start_date, item.finished_date)
+        days_in_process: isNaN(moment__WEBPACK_IMPORTED_MODULE_2___default()(item.start_date).diff(item.finished_date)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_12__["default"])(item.start_date, item.finished_date)
       });
     }),
     summary: function summary() {
-      if (logs.length > 0) {
-        var ReversedLogs = _toConsumableArray(logs).reverse();
+      if (productsByFirstIndex.length > 0) {
+        var ReversedLogs = _toConsumableArray(productsByFirstIndex).reverse();
 
-        var firstProcess = logs.find(function (item) {
+        var firstProcess = productsByFirstIndex.find(function (item) {
           return item.start_date;
         });
         var finalChecking = ReversedLogs.findIndex(function (item) {
           return item.affected_id == 5 || item.affected_id == 25 || item.affected_id == 36 || item.affected_id == 58;
         });
-        var totalDuration = Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_13__["default"])(firstProcess ? firstProcess.start_date : 0, ReversedLogs[finalChecking].finished_date);
+        var totalDuration = Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_12__["default"])(firstProcess ? firstProcess.start_date : 0, ReversedLogs[finalChecking].finished_date);
         return ReversedLogs[finalChecking].finished_date && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_5__["Table"].Summary.Row, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_5__["Table"].Summary.Cell, {
           align: "center",
           colSpan: 2
@@ -281213,7 +283180,7 @@ var HenkouContainer = function HenkouContainer(_ref) {
     bodyStyle: {
       padding: 0
     },
-    visible: isVisible.attachmentModal
+    visible: attachmentModal
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_5__["List"], {
     size: "small",
     bordered: true,
@@ -281226,20 +283193,20 @@ var HenkouContainer = function HenkouContainer(_ref) {
       }, item.name));
     }
   })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_5__["Modal"], {
-    title: pendingProductsModalTitle,
+    title: pendingProcessModalTitle,
     onOk: handlePendingOk,
     okText: "Save",
     onCancel: handlePendingCancel,
     bodyStyle: {
       padding: 10
     },
-    width: 800,
-    visible: pendingProductsModal
+    width: 900,
+    visible: pendingProcessModal
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_5__["Table"], {
     rowKey: function rowKey(record) {
       return record.pending_index;
     },
-    columns: Object(_HenkouComponents_PendingHeaders__WEBPACK_IMPORTED_MODULE_9__["default"])(handleActionStatus, handleReasonInput, user, {
+    columns: Object(_HenkouComponents_PendingHeaders__WEBPACK_IMPORTED_MODULE_9__["default"])(handleOnClickPendingProcessTime, handlePendingReasonInput, user, {
       data: selectOption,
       onFocus: onFocus,
       onSelect: onSelect
@@ -281247,22 +283214,7 @@ var HenkouContainer = function HenkouContainer(_ref) {
     dataSource: pendingProcess,
     pagination: false,
     bordered: true
-  }), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("div", {
-    style: {
-      textAlign: 'right'
-    }
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_5__["Button"], {
-    style: {
-      margin: 10
-    },
-    type: "primary",
-    disabled: pendingProcess.some(function (item) {
-      return !item.resume;
-    }),
-    onClick: function onClick() {
-      return addPendingItems(row);
-    }
-  }, "Add"))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_5__["Modal"], {
+  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_5__["Modal"], {
     title: processModalTitle,
     onOk: handleActionOk,
     okText: "Save",
@@ -281275,9 +283227,10 @@ var HenkouContainer = function HenkouContainer(_ref) {
     visible: processModal
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_5__["Table"], {
     rowKey: function rowKey(record) {
-      return record.status_index;
+      return record.product_id;
     },
-    columns: Object(_ActionHeaders__WEBPACK_IMPORTED_MODULE_11__["default"])(handleActionStatus, handleActionDetails, handleActionPending, checkIfOwner, pendingItems),
+    columns: Object(_ActionHeaders__WEBPACK_IMPORTED_MODULE_11__["default"])(handleOnClickProcessTime, handleProcessDetails, // handleActionPending,
+    showPendingModal, checkIfOwner, pendingProcess),
     dataSource: process,
     pagination: false,
     bordered: true
@@ -281307,8 +283260,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var antd__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! antd */ "./node_modules/antd/es/index.js");
-/* harmony import */ var _Http__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Http */ "./resources/js/Http.js");
-/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/index.js");
+/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/index.js");
+/* harmony import */ var _utils_diffDate__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../utils/diffDate */ "./resources/js/utils/diffDate.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_4__);
 function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
 
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -281325,69 +283280,9 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 
 
 
-var Option = antd__WEBPACK_IMPORTED_MODULE_1__["Select"].Option;
-var TextArea = antd__WEBPACK_IMPORTED_MODULE_1__["Input"].TextArea; // const FinishCol = ({ text, row, actions, status, pendingItems }) => {
-// 	const [pending, setPending] = useState([]);
-// 	useEffect(() => {
-// 		let mounted = true;
-// 		(async () => {
-// 			try {
-// 				const response = await Http.get(
-// 					`/api/pending/detail_id/${row.detail_id}/affected_id/${row.affected_id}`
-// 				);
-// 				const { data } = response;
-// 				if (mounted) {
-// 					setPending(data);
-// 				}
-// 			} catch (error) {
-// 				if (Http.isCancel(error)) {
-// 					console.error(error);
-// 				} else {
-// 					throw error;
-// 				}
-// 			}
-// 		})();
-// 		return () => {
-// 			mounted = false;
-// 		};
-// 	}, [pendingItems]);
-// 	return (
-// 		<Button
-// 			type="primary"
-// 			disabled={
-// 				!row.start_date ||
-// 				!row.received_date ||
-// 				row.assessment_id !== 1 ||
-// 				// !status[
-// 				// 	status.findIndex((el) => el.sequence == row.sequence) == 0
-// 				// 		? status.findIndex((el) => el.sequence == row.sequence)
-// 				// 		: status.findIndex((el) => el.sequence == row.sequence) - 1
-// 				// ].start_date ||
-// 				pending.some((item) => !item.resume_date) ||
-// 				(status.findIndex((el) => el.sequence == row.sequence) == 0
-// 					? !status[status.findIndex((el) => el.sequence == row.sequence)]
-// 							.received_date &&
-// 					  status[status.findIndex((el) => el.sequence == row.sequence)]
-// 							.assessment_id !== 1
-// 					: // !status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-// 					// 		.received_date ||
-// 					status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-// 							.assessment_id == 1
-// 					? !status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-// 							.finished_date
-// 					: !status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-// 							.assessment_id
-// 					? true
-// 					: !status[status.findIndex((el) => el.sequence == row.sequence)].received_date)
-// 			}
-// 			onClick={() => actions.handleEventStatus(null, 'finished_date', row)}
-// 			shape="circle"
-// 			icon={<PauseCircleOutlined />}
-// 		/>
-// 	);
-// };
 
-var henkouStatusHeader = function henkouStatusHeader(assessment, actions, checkIfOwner, status, pendingItems) {
+var Option = antd__WEBPACK_IMPORTED_MODULE_1__["Select"].Option;
+var henkouStatusHeader = function henkouStatusHeader(assessment, actions, checkIfOwner, status, fetchingProducts) {
   return [{
     title: 'Sequence',
     dataIndex: ['affected_product', 'sequence_no'],
@@ -281512,7 +283407,7 @@ var henkouStatusHeader = function henkouStatusHeader(assessment, actions, checkI
           return el.affected_product.sequence_no == row.affected_product.sequence_no;
         })].received_date),
         onChange: function onChange(value) {
-          return actions.handleEventStatus(value, 'assessment_id', row);
+          return actions.handleOnChangeAssessment(value, 'assessment_id', row);
         },
         style: {
           width: 130
@@ -281524,129 +283419,14 @@ var henkouStatusHeader = function henkouStatusHeader(assessment, actions, checkI
         }, item.assessment_name);
       }));
     }
-  }, // {
-  // 	title: 'Pending',
-  // 	key: '9',
-  // 	dataIndex: 'pending',
-  // 	align: 'center',
-  // 	width: 70,
-  // 	render: (text, row) => (
-  // 		<Tooltip placement="top" title={'Assess Pending'}>
-  // 			<Button
-  // 				type="primary"
-  // 				disabled={(row.toggleSelect, !row.received_date)}
-  // 				onClick={() => actions.handlePending(row)}
-  // 				shape="circle"
-  // 				icon={<ClockCircleOutlined />}
-  // 			/>
-  // 		</Tooltip>
-  // 	)
-  // },
-  // {
-  // 	title: 'Start',
-  // 	key: '7',
-  // 	dataIndex: 'start_date',
-  // 	align: 'center',
-  // 	width: 150,
-  // 	render: (text, row, index) =>
-  // 		text ? (
-  // 			<b>{text}</b>
-  // 		) : (
-  // 			<>
-  // 				<Button
-  // 					type="primary"
-  // 					disabled={
-  // 						row.assessment_id !== 1 ||
-  // 						!row.received_date ||
-  // 						(status.findIndex((el) => el.sequence == row.sequence) == 0
-  // 							? !status[status.findIndex((el) => el.sequence == row.sequence)]
-  // 									.received_date ||
-  // 							  status[status.findIndex((el) => el.sequence == row.sequence)]
-  // 									.assessment_id !== 1
-  // 							: //  !status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-  // 							// 		.received_date ||
-  // 							status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-  // 									.assessment_id == 1
-  // 							? !status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-  // 									.finished_date
-  // 							: !status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-  // 									.assessment_id
-  // 							? true
-  // 							: !status[status.findIndex((el) => el.sequence == row.sequence)]
-  // 									.received_date)
-  // 					}
-  // 					// disabled={row.assessment_id !== 1}
-  // 					onClick={() => actions.handleEventStatus(null, 'start_date', row)}
-  // 					shape="circle"
-  // 					icon={<PlayCircleOutlined />}
-  // 				/>
-  // 			</>
-  // 		)
-  // },
-  // {
-  // 	title: 'Henkou Details',
-  // 	key: '8',
-  // 	dataIndex: 'logs',
-  // 	align: 'center',
-  // 	width: 150,
-  // 	render: (text, row) => (
-  // 		<TextArea
-  // 			value={text}
-  // 			bordered={false}
-  // 			disabled={
-  // 				row.resume && row.start
-  // 					? true
-  // 					: false || row.finished_date || row.assessment_id !== 1
-  // 			}
-  // 			onChange={(value) => actions.handleEventStatus(value, 'log', row)}
-  // 			autoSize={{ minRows: 1, maxRows: 4 }}
-  // 		/>
-  // 	)
-  // },
-  // {
-  // 	title: 'Finish',
-  // 	key: '9',
-  // 	dataIndex: 'finished_date',
-  // 	align: 'center',
-  // 	width: 150,
-  // 	render: (text, row, index) =>
-  // 		text ? (
-  // 			<b>{text}</b>
-  // 		) : (
-  // 			<>
-  // 				<FinishCol
-  // 					text={text}
-  // 					row={row}
-  // 					actions={actions}
-  // 					status={status}
-  // 					pendingItems={pendingItems}
-  // 				/>
-  // 				{/* <Button
-  // 					type="primary"
-  // 					disabled={
-  // 						!row.start_date ||
-  // 						!row.received_date ||
-  // 						row.assessment_id !== 1 ||
-  // 						!status[
-  // 							status.findIndex((el) => el.sequence == row.sequence) == 0
-  // 								? status.findIndex((el) => el.sequence == row.sequence)
-  // 								: status.findIndex((el) => el.sequence == row.sequence) - 1
-  // 						].start_date ||
-  // 						checkPendingOngoing(row)
-  // 					}
-  // 					onClick={() => actions.handleEventStatus(null, 'finished_date', row)}
-  // 					shape="circle"
-  // 					icon={<PauseCircleOutlined />}
-  // 				/>*/}
-  // 			</>
-  // 		)
-  // },
-  {
-    title: 'Days in Process',
-    key: '10',
+  }, {
+    title: 'Duration',
+    key: '8',
     align: 'center',
-    width: 100,
-    dataIndex: 'days_in_process'
+    width: 70,
+    render: function render(_, row) {
+      return isNaN(moment__WEBPACK_IMPORTED_MODULE_4___default()(row.start_date).diff(row.finished_date)) ? '' : Object(_utils_diffDate__WEBPACK_IMPORTED_MODULE_3__["default"])(row.start_date, row.finished_date);
+    }
   }, {
     title: 'Action',
     key: '6',
@@ -281656,34 +283436,13 @@ var henkouStatusHeader = function henkouStatusHeader(assessment, actions, checkI
     dataIndex: 'action',
     render: function render(text, row) {
       return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
-        type: "primary" // disabled={
-        // row.assessment_id !== 1 ||
-        // !row.received_date ||
-        // row.finished_date
-        // ||
-        // (status.findIndex((el) => el.sequence == row.sequence) == 0
-        // 	? !status[status.findIndex((el) => el.sequence == row.sequence)]
-        // 			.received_date ||
-        // 	  status[status.findIndex((el) => el.sequence == row.sequence)]
-        // 			.assessment_id !== 1
-        // 	: !status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-        // 			.received_date ||
-        // 	  status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-        // 			.assessment_id == 1
-        // 	? !status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-        // 			.finished_date
-        // 	: !status[status.findIndex((el) => el.sequence == row.sequence) - 1]
-        // 			.assessment_id
-        // 	? true
-        // 	: !status[status.findIndex((el) => el.sequence == row.sequence)]
-        // 			.received_date)
-        // }
-        ,
+        type: "primary",
+        disabled: fetchingProducts,
         onClick: function onClick() {
           return actions.handleAction(row);
         },
         shape: "circle",
-        icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_3__["FieldTimeOutlined"], null)
+        icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_2__["FieldTimeOutlined"], null)
       });
     }
   }];
@@ -281723,7 +283482,28 @@ var PendingHeaders = function PendingHeaders(handleStatus, handleReasonInput, us
     dataIndex: ['employee', 'EmployeeName'],
     align: 'center',
     width: 130
-  }, {
+  }, // {
+  // 	title: 'Department',
+  // 	dataIndex: ['employee', 'department', 'DepartmentName'],
+  // 	key: '3',
+  // 	align: 'center',
+  // 	width: 130
+  // },
+  // {
+  // 	title: 'Section',
+  // 	dataIndex: ['employee', 'section', 'SectionName'],
+  // 	key: '3',
+  // 	align: 'center',
+  // 	width: 130
+  // },
+  // {
+  // 	title: 'Team',
+  // 	key: '4',
+  // 	dataIndex: ['employee', 'team', 'TeamName'],
+  // 	align: 'center',
+  // 	width: 130
+  // },
+  {
     title: 'Revision No.',
     dataIndex: 'rev_no',
     key: '3',
@@ -281736,7 +283516,7 @@ var PendingHeaders = function PendingHeaders(handleStatus, handleReasonInput, us
     align: 'center',
     width: 150,
     render: function render(text, row, index) {
-      return text ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("b", null, text) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      return text ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("b", null, text) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, console.log(row), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         type: "primary",
         disabled: !row.start_date || row.finished_date,
         onClick: function onClick() {
@@ -281785,10 +283565,12 @@ var PendingHeaders = function PendingHeaders(handleStatus, handleReasonInput, us
     dataIndex: 'borrow_details',
     align: 'center',
     render: function render(text, row) {
+      var _row$reason;
+
       return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(TextArea, {
         value: text,
         bordered: false,
-        disabled: row.resume || !row.start || (row.reason.match(/borrow form/gi) ? false : true),
+        disabled: row.resume || !row.start || (((_row$reason = row.reason) === null || _row$reason === void 0 ? void 0 : _row$reason.match(/borrow form/gi)) ? false : true),
         onChange: function onChange(value) {
           return handleReasonInput(row, 'borrow_details', value);
         },
@@ -281808,7 +283590,7 @@ var PendingHeaders = function PendingHeaders(handleStatus, handleReasonInput, us
     render: function render(text, row, index) {
       return text ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("b", null, text) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         type: "primary",
-        disabled: !row.start || row.updated_by !== user.EmployeeCode || !row.start_date || row.finished_date,
+        disabled: !row.start || row.updated_by ? row.updated_by !== user.EmployeeCode :  false || !row.start_date || row.finished_date,
         onClick: function onClick() {
           return handleStatus(row, 'resume', true);
         },
@@ -282080,7 +283862,13 @@ var FilterContainer = function FilterContainer(_ref) {
         style: {
           "float": planDetails[i].textAlign
         },
-        span: 8,
+        xs: {
+          span: planDetails[i].span + 4,
+          offset: planDetails[i].offset
+        },
+        md: {
+          span: planDetails[i].span
+        },
         key: i
       }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Form"].Item, {
         shouldUpdate: true,
@@ -282122,6 +283910,7 @@ var FilterContainer = function FilterContainer(_ref) {
     title: 'Department',
     textAlign: 'left',
     showSearch: true,
+    span: 8,
     items: departments,
     code: 'DepartmentCode',
     name: 'DepartmentName'
@@ -282129,6 +283918,7 @@ var FilterContainer = function FilterContainer(_ref) {
     title: 'Section',
     textAlign: 'center',
     showSearch: true,
+    span: 8,
     items: sections,
     code: 'SectionCode',
     name: 'SectionName'
@@ -282136,12 +283926,14 @@ var FilterContainer = function FilterContainer(_ref) {
     title: 'Team',
     textAlign: 'right',
     showSearch: true,
+    span: 8,
     items: teams,
     code: 'TeamCode',
     name: 'TeamName'
   }, {
     title: 'House Type',
     width: 200,
+    span: 8,
     textAlign: 'left',
     items: [{
       id: 0,
@@ -282158,6 +283950,7 @@ var FilterContainer = function FilterContainer(_ref) {
   }, {
     title: 'Henkou Type',
     width: 200,
+    span: 8,
     textAlign: 'center',
     items: [{
       id: 0,
@@ -282168,6 +283961,7 @@ var FilterContainer = function FilterContainer(_ref) {
   }, {
     title: 'Henkou Status',
     width: 200,
+    span: 8,
     textAlign: 'right',
     items: [{
       id: 1,
@@ -282190,6 +283984,7 @@ var FilterContainer = function FilterContainer(_ref) {
   }, {
     title: 'Plan Status',
     width: 250,
+    span: 12,
     textAlign: 'right',
     items: [{
       id: 0,
@@ -282288,7 +284083,7 @@ var FilterContainer = function FilterContainer(_ref) {
     }
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
     type: "primary",
-    htmlType: "submit"
+    onClick: events.handleOnClickReports
   }, "Reports"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
     style: {
       margin: '0 8px'
@@ -283705,6 +285500,7 @@ var DragSortingTable = function DragSortingTable(_ref3) {
       });
     });
   }, [affectedProducts]);
+  console.log(affectedProducts);
   return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_dnd__WEBPACK_IMPORTED_MODULE_2__["DndProvider"], {
     backend: react_dnd_html5_backend__WEBPACK_IMPORTED_MODULE_3__["HTML5Backend"]
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Table"], {
@@ -283771,7 +285567,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 
 
-var headers = function headers(columnSearch) {
+var headers = function headers(columnSearch, events, visiblePopConfirm, isDeleting) {
   return [_objectSpread({
     title: 'Product',
     width: 200,
@@ -283789,8 +285585,8 @@ var headers = function headers(columnSearch) {
       return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, _toConsumableArray(new Map(designations.map(function (_ref) {
         var department = _ref.department;
         return {
-          id: department.DepartmentCode,
-          name: department.DepartmentName
+          id: department === null || department === void 0 ? void 0 : department.DepartmentCode,
+          name: department === null || department === void 0 ? void 0 : department.DepartmentName
         };
       }).map(function (item) {
         return [item['id'], item];
@@ -283811,8 +285607,8 @@ var headers = function headers(columnSearch) {
       return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, _toConsumableArray(new Map(designations.map(function (_ref2) {
         var section = _ref2.section;
         return {
-          id: section.SectionCode,
-          name: section.SectionName
+          id: section === null || section === void 0 ? void 0 : section.SectionCode,
+          name: section === null || section === void 0 ? void 0 : section.SectionName
         };
       }).map(function (item) {
         return [item['id'], item];
@@ -283833,15 +285629,15 @@ var headers = function headers(columnSearch) {
       return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, _toConsumableArray(new Map(designations.map(function (_ref3) {
         var team = _ref3.team;
         return {
-          id: team.TeamCode,
-          name: team.TeamName
+          id: team === null || team === void 0 ? void 0 : team.TeamCode,
+          name: team === null || team === void 0 ? void 0 : team.TeamName
         };
       }).map(function (item) {
         return [item['id'], item];
-      })).values()).map(function (team) {
+      })).values()).map(function (team, index) {
         return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Tag"], {
           color: "blue",
-          key: team.id
+          key: (team === null || team === void 0 ? void 0 : team.id) ? team.id : index
         }, team.name);
       }));
     },
@@ -283866,14 +285662,41 @@ var headers = function headers(columnSearch) {
     dataIndex: 'action',
     fixed: 'right',
     render: function render(_, record) {
-      return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      var deletable = isDeleting(record);
+      return deletable ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Popconfirm"], {
+        title: "Are you sure to delete this product?",
+        onConfirm: function onConfirm() {
+          return events.onPopConfirmOk(record);
+        },
+        onCancel: events.onPopConfirmCancel,
+        visible: visiblePopConfirm,
+        okText: "Yes",
+        cancelText: "No"
+      }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         type: "primary",
         onClick: function onClick() {
-          return handleRegistrationModal(record);
+          return events.handleDeleteProduct(record);
+        },
+        shape: "circle",
+        icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_2__["DeleteOutlined"], null)
+      }))) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        type: "primary",
+        onClick: function onClick() {
+          return events.handleEditProduct(record);
+        },
+        style: {
+          margin: 5
         },
         shape: "circle",
         icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_2__["HighlightOutlined"], null)
-      });
+      }), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        type: "primary",
+        onClick: function onClick() {
+          return events.handleDeleteProduct(record);
+        },
+        shape: "circle",
+        icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_2__["DeleteOutlined"], null)
+      }));
     },
     key: '5',
     align: 'center'
@@ -284018,15 +285841,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var antd__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! antd */ "./node_modules/antd/es/index.js");
-/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/index.js");
-/* harmony import */ var _HenkouComponents_PendingHeaders__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../HenkouComponents/PendingHeaders */ "./resources/js/components/HenkouComponents/PendingHeaders.js");
-/* harmony import */ var _RegistrationComponents_RecheckHeader__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../RegistrationComponents/RecheckHeader */ "./resources/js/components/RegistrationComponents/RecheckHeader.js");
-/* harmony import */ var _RegistrationComponents_PlanDetails__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../RegistrationComponents/PlanDetails */ "./resources/js/components/RegistrationComponents/PlanDetails.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_8___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_8__);
-/* harmony import */ var _Http__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../Http */ "./resources/js/Http.js");
+/* harmony import */ var file_saver__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! file-saver */ "./node_modules/file-saver/dist/FileSaver.min.js");
+/* harmony import */ var file_saver__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(file_saver__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var antd__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! antd */ "./node_modules/antd/es/index.js");
+/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/index.js");
+/* harmony import */ var _HenkouComponents_PendingHeaders__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../HenkouComponents/PendingHeaders */ "./resources/js/components/HenkouComponents/PendingHeaders.js");
+/* harmony import */ var _RegistrationComponents_RecheckHeader__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../RegistrationComponents/RecheckHeader */ "./resources/js/components/RegistrationComponents/RecheckHeader.js");
+/* harmony import */ var _RegistrationComponents_PlanDetails__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../RegistrationComponents/PlanDetails */ "./resources/js/components/RegistrationComponents/PlanDetails.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_9__);
+/* harmony import */ var _Http__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../Http */ "./resources/js/Http.js");
 
 
 function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
@@ -284072,12 +285897,15 @@ function _objectWithoutPropertiesLoose(source, excluded) { if (source == null) r
 
 
 
-var Search = antd__WEBPACK_IMPORTED_MODULE_3__["Input"].Search,
-    TextArea = antd__WEBPACK_IMPORTED_MODULE_3__["Input"].TextArea;
+
+var Search = antd__WEBPACK_IMPORTED_MODULE_4__["Input"].Search,
+    TextArea = antd__WEBPACK_IMPORTED_MODULE_4__["Input"].TextArea;
 var dateFormat = 'YYYY/MM/DD';
-var Option = antd__WEBPACK_IMPORTED_MODULE_3__["Select"].Option;
+var Option = antd__WEBPACK_IMPORTED_MODULE_4__["Select"].Option;
 
 var ManualContainer = function ManualContainer(_ref) {
+  var _pending$state$row, _pending$state$row$af, _pending$state$row$af2;
+
   var handleSpecs = _ref.handleSpecs,
       handleOnChange = _ref.handleOnChange,
       handleRegister = _ref.handleRegister,
@@ -284131,13 +285959,14 @@ var ManualContainer = function ManualContainer(_ref) {
     message: '',
     description: '',
     department: '',
+    section: '',
     showAlert: false
   }),
       _useState12 = _slicedToArray(_useState11, 2),
       existState = _useState12[0],
       setExistState = _useState12[1];
 
-  var _Form$useForm = antd__WEBPACK_IMPORTED_MODULE_3__["Form"].useForm(),
+  var _Form$useForm = antd__WEBPACK_IMPORTED_MODULE_4__["Form"].useForm(),
       _Form$useForm2 = _slicedToArray(_Form$useForm, 1),
       form = _Form$useForm2[0];
 
@@ -284147,7 +285976,7 @@ var ManualContainer = function ManualContainer(_ref) {
 
   var openNotificationWithIcon = function openNotificationWithIcon(type, result) {
     if (result.status == 'found') {
-      antd__WEBPACK_IMPORTED_MODULE_3__["notification"][type]({
+      antd__WEBPACK_IMPORTED_MODULE_4__["notification"][type]({
         description: result.msg
       });
     } else if (result.status == 'ongoing') {
@@ -284157,6 +285986,7 @@ var ManualContainer = function ManualContainer(_ref) {
           message: 'Ongoing!',
           description: result.msg,
           department: result.dept,
+          section: result.sect,
           showAlert: true,
           toggleBorrowBtn: false
         });
@@ -284167,6 +285997,7 @@ var ManualContainer = function ManualContainer(_ref) {
           message: 'Not yet started!',
           description: result.msg,
           department: result.dept,
+          section: result.sect,
           showAlert: true,
           showDetails: false
         });
@@ -284179,9 +286010,9 @@ var ManualContainer = function ManualContainer(_ref) {
           message: ''
         }, _defineProperty(_objectSpread2, "message", ''), _defineProperty(_objectSpread2, "description", ''), _defineProperty(_objectSpread2, "department", ''), _defineProperty(_objectSpread2, "showAlert", false), _defineProperty(_objectSpread2, "showDetails", false), _objectSpread2));
       });
-      antd__WEBPACK_IMPORTED_MODULE_3__["message"].error(result.msg);
+      antd__WEBPACK_IMPORTED_MODULE_4__["message"].error(result.msg);
     } else {
-      antd__WEBPACK_IMPORTED_MODULE_3__["notification"][type]({
+      antd__WEBPACK_IMPORTED_MODULE_4__["notification"][type]({
         message: 'Plan not registered!'
       });
     }
@@ -284248,7 +286079,7 @@ var ManualContainer = function ManualContainer(_ref) {
             case 17:
               _context.prev = 17;
               _context.t0 = _context["catch"](2);
-              antd__WEBPACK_IMPORTED_MODULE_3__["message"].error('Please input valid code.');
+              antd__WEBPACK_IMPORTED_MODULE_4__["message"].error('Please input valid code.');
 
             case 20:
               setHenkouLoading(false);
@@ -284275,7 +286106,7 @@ var ManualContainer = function ManualContainer(_ref) {
           switch (_context2.prev = _context2.next) {
             case 0:
               _context2.next = 2;
-              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].post('api/henkou/register/kouzou', {
+              return _Http__WEBPACK_IMPORTED_MODULE_10__["default"].post('api/henkou/register/kouzou', {
                 details: planDetails
               });
 
@@ -284284,7 +286115,7 @@ var ManualContainer = function ManualContainer(_ref) {
               status = _yield$Http$post.status;
 
               if (status == 200) {
-                antd__WEBPACK_IMPORTED_MODULE_3__["message"].success('Successfully Registered');
+                antd__WEBPACK_IMPORTED_MODULE_4__["message"].success('Successfully Registered');
               }
 
               fileList = upload.fileList;
@@ -284303,12 +286134,12 @@ var ManualContainer = function ManualContainer(_ref) {
               });
               _context2.prev = 10;
               _context2.next = 13;
-              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].get("/api/planDetails/".concat(planDetails.customer_code));
+              return _Http__WEBPACK_IMPORTED_MODULE_10__["default"].get("/api/planDetails/".concat(planDetails.customer_code));
 
             case 13:
               response = _context2.sent;
               _context2.next = 16;
-              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].post("/api/henkou/attachment/".concat(response.data.id), formData);
+              return _Http__WEBPACK_IMPORTED_MODULE_10__["default"].post("/api/henkou/attachment/".concat(response.data.id), formData);
 
             case 16:
               uploadResponse = _context2.sent;
@@ -284365,22 +286196,27 @@ var ManualContainer = function ManualContainer(_ref) {
 
   var handleRecheckModal = /*#__PURE__*/function () {
     var _ref4 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee3() {
-      var _yield$Http$get, products, status;
+      var planStatusID, _yield$Http$get, products, status;
 
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee3$(_context3) {
         while (1) {
           switch (_context3.prev = _context3.next) {
             case 0:
-              _context3.next = 2;
-              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].get("api/products/planstatus/".concat(planDetails.plan_status_id));
+              planStatusID = planDetails.plan_status_id;
+              _context3.next = 3;
+              return _Http__WEBPACK_IMPORTED_MODULE_10__["default"].get("api/products/planstatus/".concat(planStatusID));
 
-            case 2:
+            case 3:
               _yield$Http$get = _context3.sent;
               products = _yield$Http$get.data;
               status = _yield$Http$get.status;
+              console.log(products);
               setRecheck({
                 modalVisible: true,
-                selectedRowKeys: products.map(function (item) {
+                selectedRowKeys: products.filter(function (_ref5) {
+                  var affected_id = _ref5.affected_id;
+                  return affected_id !== 5 || affected_id !== 25 || affected_id !== 36 || affected_id !== 58;
+                }).map(function (item) {
                   return item.id;
                 }),
                 products: products.map(function (item) {
@@ -284390,7 +286226,7 @@ var ManualContainer = function ManualContainer(_ref) {
                 })
               });
 
-            case 6:
+            case 8:
             case "end":
               return _context3.stop();
           }
@@ -284446,7 +286282,7 @@ var ManualContainer = function ManualContainer(_ref) {
   };
 
   var handleRecheckOk = /*#__PURE__*/function () {
-    var _ref5 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee4() {
+    var _ref6 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee4() {
       var _yield$Http$post2, status;
 
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee4$(_context4) {
@@ -284454,7 +286290,7 @@ var ManualContainer = function ManualContainer(_ref) {
           switch (_context4.prev = _context4.next) {
             case 0:
               _context4.next = 2;
-              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].post('api/henkou/plans/recheck', {
+              return _Http__WEBPACK_IMPORTED_MODULE_10__["default"].post('api/henkou/plans/recheck', {
                 details: planDetails,
                 products: recheck.products
               });
@@ -284464,7 +286300,7 @@ var ManualContainer = function ManualContainer(_ref) {
               status = _yield$Http$post2.status;
 
               if (status == 200) {
-                antd__WEBPACK_IMPORTED_MODULE_3__["message"].success('Successfully Registered');
+                antd__WEBPACK_IMPORTED_MODULE_4__["message"].success('Successfully Registered');
                 setRecheck({
                   modalVisible: false,
                   selectedRowKeys: [],
@@ -284481,7 +286317,7 @@ var ManualContainer = function ManualContainer(_ref) {
     }));
 
     return function handleRecheckOk() {
-      return _ref5.apply(this, arguments);
+      return _ref6.apply(this, arguments);
     };
   }(); // RECHECK
 
@@ -284515,21 +286351,71 @@ var ManualContainer = function ManualContainer(_ref) {
     setExpand(false);
   };
 
-  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Spin"], {
+  var generateHenkouForm = /*#__PURE__*/function () {
+    var _ref7 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee5() {
+      var instance, _yield$instance$get, data, blob;
+
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee5$(_context5) {
+        while (1) {
+          switch (_context5.prev = _context5.next) {
+            case 0:
+              instance = _Http__WEBPACK_IMPORTED_MODULE_10__["default"].create({
+                baseURL: 'http://10.169.141.101:8070/',
+                withCredentials: false
+              });
+              _context5.next = 3;
+              return instance.get('api/xlsx/henkou/form', {
+                params: planDetails,
+                responseType: 'arraybuffer'
+              });
+
+            case 3:
+              _yield$instance$get = _context5.sent;
+              data = _yield$instance$get.data;
+              // console.log(data);
+              // function s2ab(s) {
+              // 	var buf = new ArrayBuffer(s.length);
+              // 	var view = new Uint8Array(buf);
+              // 	for (var i = 0; i != s.length; ++i) view[i] = s.charCodeAt(i) & 0xff;
+              // 	return buf;
+              // }
+              // let blob = new Blob([s2ab(data)], {
+              // 	type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+              // });
+              blob = new Blob([data], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+              });
+              Object(file_saver__WEBPACK_IMPORTED_MODULE_2__["saveAs"])(blob, 'HenkoForm.xlsx'); // const henkou = XLSX.read(data);
+              // const wbout = XLSX.write(henkou, { bookType: 'xlsx', bookSST: false, type: 'binary' });
+
+            case 7:
+            case "end":
+              return _context5.stop();
+          }
+        }
+      }, _callee5);
+    }));
+
+    return function generateHenkouForm() {
+      return _ref7.apply(this, arguments);
+    };
+  }();
+
+  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Spin"], {
     tip: "Loading...",
     wrapperClassName: "ant-advanced-search-form",
     spinning: henkouLoading
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Form"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Form"], {
     layout: 'horizontal',
     form: form,
     name: "advanced_search",
     className: "ant-advanced-search-form",
     onFinish: onFinish
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Row"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Row"], {
     gutter: [10, 10]
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     span: 8
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Form"].Item, {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Form"].Item, {
     name: "CustomerCode",
     style: {
       marginBottom: '0px'
@@ -284552,33 +286438,33 @@ var ManualContainer = function ManualContainer(_ref) {
       width: 300,
       margin: '0 0'
     }
-  }))), existState.showAlert && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  }))), existState.showAlert && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     span: 8
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Alert"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Alert"], {
     banner: true,
     message: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("span", null, existState.message),
-    description: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("span", null, existState.description, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("br", null), existState.department)
-  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+    description: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("span", null, existState.description, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("br", null), existState.department, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("br", null), existState.section)
+  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     offset: existState.message ? 4 : 12,
     span: 4,
     style: {
       textAlign: 'right'
     }
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["DatePicker"], {
-    defaultValue: moment__WEBPACK_IMPORTED_MODULE_8___default()(moment__WEBPACK_IMPORTED_MODULE_8___default()().utc().local().format('YYYY-MM-DD'), dateFormat) // inputReadOnly
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["DatePicker"], {
+    defaultValue: moment__WEBPACK_IMPORTED_MODULE_9___default()(moment__WEBPACK_IMPORTED_MODULE_9___default()().utc().local().format('YYYY-MM-DD'), dateFormat) // inputReadOnly
     ,
     disabledDate: function disabledDate() {
       return true;
     },
     format: dateFormat
-  })), showDetails ? Object(_RegistrationComponents_PlanDetails__WEBPACK_IMPORTED_MODULE_7__["default"])(planDetails).map(function (item, index) {
-    return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  })), showDetails ? Object(_RegistrationComponents_PlanDetails__WEBPACK_IMPORTED_MODULE_8__["default"])(planDetails).map(function (item, index) {
+    return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
       style: {
         textAlign: item.textAlign
       },
       span: 8,
       key: index
-    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Input"], {
+    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Input"], {
       readOnly: true,
       value: item.value,
       addonBefore: item.title,
@@ -284594,14 +286480,14 @@ var ManualContainer = function ManualContainer(_ref) {
     onClick: function onClick() {
       setDetails(!showDetails);
     }
-  }, showDetails ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_4__["UpOutlined"], null) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_4__["DownOutlined"], null), " Collapse"), existState.showDetails ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Row"], {
+  }, showDetails ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_5__["UpOutlined"], null) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_5__["DownOutlined"], null), " Collapse"), existState.showDetails ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Row"], {
     gutter: [16, 16]
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     span: 24,
     style: {
       textAlign: 'center'
     }
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Form"].Item, {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Form"].Item, {
     name: "Henkou Details",
     label: "Henkou Details",
     style: {
@@ -284613,17 +286499,17 @@ var ManualContainer = function ManualContainer(_ref) {
     onChange: function onChange(value, event) {
       return handleEvent(value, 'logs');
     }
-  })))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Row"], {
+  })))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Row"], {
     gutter: [16, 16]
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     span: 8
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Form"].Item, {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Form"].Item, {
     name: "Henkou Type",
     label: "Henkou Type",
     style: {
       marginBottom: '20px'
     }
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Select"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Select"], {
     style: {
       width: 150
     },
@@ -284635,15 +286521,15 @@ var ManualContainer = function ManualContainer(_ref) {
       value: item.id,
       key: item.id
     }, item.type_name);
-  })))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  })))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     span: 8
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Form"].Item, {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Form"].Item, {
     name: "Henkou Reason",
     label: "Henkou Reason",
     style: {
       marginBottom: '0px'
     }
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Select"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Select"], {
     style: {
       width: 160
     },
@@ -284655,15 +286541,15 @@ var ManualContainer = function ManualContainer(_ref) {
       value: item.id,
       key: item.id
     }, item.reason_name);
-  })))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  })))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     span: 8
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Form"].Item, {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Form"].Item, {
     name: "Departments",
     label: "Departments",
     style: {
       marginBottom: '0px'
     }
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Select"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Select"], {
     disabled: !existState.showDepartments,
     style: {
       width: 200
@@ -284676,32 +286562,35 @@ var ManualContainer = function ManualContainer(_ref) {
       value: item.DepartmentCode,
       key: item.DepartmentCode
     }, item.DepartmentName);
-  }))))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Row"], null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  }))))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Row"], null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     span: 12
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Button"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Button"], {
     type: "primary",
     onClick: function onClick() {
-      window.open('http://localhost:3000/storage/HenkouForm.xls');
+      // window.open(
+      // 	'http://10.169.141.101:3000/storage/HenkouForm.xls'
+      // );
+      generateHenkouForm();
     },
     style: {
       margin: '0 8px'
     },
-    icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_4__["SnippetsOutlined"], null),
+    icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_5__["SnippetsOutlined"], null),
     htmlType: "button"
-  }, "Henkou Form"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Upload"], uploadProps, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Button"], {
+  }, "Henkou Form"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Upload"], uploadProps, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Button"], {
     type: "primary",
-    icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_4__["UploadOutlined"], null),
+    icon: /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_ant_design_icons__WEBPACK_IMPORTED_MODULE_5__["UploadOutlined"], null),
     htmlType: "button"
-  }, "Upload"))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  }, "Upload"))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     span: 12,
     style: {
       textAlign: 'right'
     }
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Button"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Button"], {
     onClick: function onClick() {
       resetData();
     }
-  }, "Clear"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Button"], {
+  }, "Clear"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Button"], {
     style: {
       margin: '0 8px'
     },
@@ -284710,13 +286599,13 @@ var ManualContainer = function ManualContainer(_ref) {
     onClick: function onClick() {
       return handleRecheckModal();
     }
-  }, "Re-check"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Button"], {
+  }, "Re-check"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Button"], {
     type: "primary" // htmlType="submit"
     ,
     onClick: function onClick() {
       return handleRegisterAndUpload();
     }
-  }, "Register")))) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Row"], null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("span", null, "Summary(Henkou Details)"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(TextArea, {
+  }, "Register")))) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Row"], null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("span", null, "Summary(Henkou Details)"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(TextArea, {
     placeholder: "Summary(Henkou Details)",
     autoSize: true,
     value: logs.length > 0 ? logs.filter(function (item) {
@@ -284726,40 +286615,40 @@ var ManualContainer = function ManualContainer(_ref) {
         if (index == 0) {
           var _stat$employee;
 
-          return "".concat(moment__WEBPACK_IMPORTED_MODULE_8___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), " Registered By:").concat(stat === null || stat === void 0 ? void 0 : (_stat$employee = stat.employee) === null || _stat$employee === void 0 ? void 0 : _stat$employee.EmployeeName, "(").concat(stat.rev_no, "):   ").concat(stat.log);
+          return "".concat(moment__WEBPACK_IMPORTED_MODULE_9___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), " Registered By:").concat(stat === null || stat === void 0 ? void 0 : (_stat$employee = stat.employee) === null || _stat$employee === void 0 ? void 0 : _stat$employee.EmployeeName, "(").concat(stat.rev_no, "):   ").concat(stat.log);
         } else {
-          return "\n".concat(moment__WEBPACK_IMPORTED_MODULE_8___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):   ").concat(stat.log);
+          return "\n".concat(moment__WEBPACK_IMPORTED_MODULE_9___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):   ").concat(stat.log);
         }
       } else if (stat.borrow_details) {
         if (index == 0) {
-          return "".concat(moment__WEBPACK_IMPORTED_MODULE_8___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):  ").concat(stat.borrow_details);
+          return "".concat(moment__WEBPACK_IMPORTED_MODULE_9___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):  ").concat(stat.borrow_details);
         } else {
-          return "\n".concat(moment__WEBPACK_IMPORTED_MODULE_8___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):  ").concat(stat.borrow_details);
+          return "\n".concat(moment__WEBPACK_IMPORTED_MODULE_9___default.a.utc(stat.created_at).format('YYYY-MM-DD, h:mm:ss a'), "  ").concat(stat.product_name, "(").concat(stat.rev_no, "):  ").concat(stat.borrow_details);
         }
       }
     }).join('') : '',
     rows: 5
-  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Row"], null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Col"], {
+  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Row"], null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Col"], {
     span: 24,
     style: {
       textAlign: 'right',
       marginTop: '10px'
     }
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Button"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Button"], {
     style: {
       margin: '0 8px'
     },
     onClick: function onClick() {
       resetData();
     }
-  }, "Clear"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Button"], {
+  }, "Clear"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Button"], {
     type: "primary" // htmlType="submit"
     ,
     disabled: existState.toggleBorrowBtn,
     onClick: function onClick() {
       return pending.actions.handlePendingModal(planDetails);
     }
-  }, "Borrow"))))) : null), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Modal"], {
+  }, "Borrow"))))) : null), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Modal"], {
     className: 'recheck-modal',
     title: "Recheck",
     onOk: handleRecheckOk,
@@ -284767,7 +286656,7 @@ var ManualContainer = function ManualContainer(_ref) {
     onCancel: handleRecheckCancel,
     width: 650,
     visible: recheck.modalVisible
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Table"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Table"], {
     className: 'recheck-table',
     pagination: false,
     rowSelection: {
@@ -284779,11 +286668,11 @@ var ManualContainer = function ManualContainer(_ref) {
       return record.id;
     },
     bordered: true,
-    columns: _RegistrationComponents_RecheckHeader__WEBPACK_IMPORTED_MODULE_6__["default"],
+    columns: _RegistrationComponents_RecheckHeader__WEBPACK_IMPORTED_MODULE_7__["default"],
     dataSource: recheck.products,
     size: "small"
-  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Modal"], {
-    title: "Pending ".concat(pending.state.row.product_name),
+  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Modal"], {
+    title: "Pending ".concat(pending === null || pending === void 0 ? void 0 : (_pending$state$row = pending.state.row) === null || _pending$state$row === void 0 ? void 0 : (_pending$state$row$af = _pending$state$row.affected_product) === null || _pending$state$row$af === void 0 ? void 0 : (_pending$state$row$af2 = _pending$state$row$af.product_category) === null || _pending$state$row$af2 === void 0 ? void 0 : _pending$state$row$af2.product_name),
     onOk: pending.actions.handlePendingOk,
     okText: "Save",
     onCancel: pending.actions.handlePendingCancel,
@@ -284792,11 +286681,11 @@ var ManualContainer = function ManualContainer(_ref) {
     },
     width: 650,
     visible: pending.state.isPendingModalVisible
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Table"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Table"], {
     rowKey: function rowKey(record) {
       return record.pending_index;
     },
-    columns: Object(_HenkouComponents_PendingHeaders__WEBPACK_IMPORTED_MODULE_5__["default"])(pending.actions.handlePendingStatus, pending.actions.handleReasonInput, rest.user, {
+    columns: Object(_HenkouComponents_PendingHeaders__WEBPACK_IMPORTED_MODULE_6__["default"])(pending.actions.handlePendingStatus, pending.actions.handleReasonInput, rest.user, {
       data: pending.state.options,
       onFocus: pending.actions.onFocus,
       onSelect: pending.actions.onSelect
@@ -284808,7 +286697,7 @@ var ManualContainer = function ManualContainer(_ref) {
     style: {
       textAlign: 'right'
     }
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_3__["Button"], {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_4__["Button"], {
     style: {
       margin: 10
     },
@@ -284828,7 +286717,7 @@ var mapStateToProps = function mapStateToProps(state) {
   };
 };
 
-/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_2__["connect"])(mapStateToProps)(ManualContainer));
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_3__["connect"])(mapStateToProps)(ManualContainer));
 
 /***/ }),
 
@@ -285847,35 +287736,38 @@ __webpack_require__.r(__webpack_exports__);
 var ManageUserColumns = function ManageUserColumns(confirm) {
   return [{
     title: 'Employee No.',
-    dataIndex: 'EmployeeCode',
+    dataIndex: ['employee', 'EmployeeCode'],
     align: 'center',
-    key: 'name',
-    render: function render(text) {
-      return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("b", null, text);
-    }
+    key: 'name' // render: (text) => <b>{text}</b>
+
   }, {
     title: 'Employee Name',
-    dataIndex: 'EmployeeName',
+    dataIndex: ['employee', 'EmployeeName'],
+    // dataIndex: 'EmployeeName',
     align: 'center',
     key: 'age'
   }, {
     title: 'Department',
-    dataIndex: 'DepartmentName',
+    dataIndex: ['employee', 'department', 'DepartmentName'],
+    // dataIndex: 'DepartmentName',
     align: 'center',
     key: 'address'
   }, {
     title: 'Section',
-    key: 'SectionName',
-    align: 'center',
-    dataIndex: 'SectionName'
+    dataIndex: ['employee', 'section', 'SectionName'],
+    // key: 'SectionName',
+    align: 'center' // dataIndex: 'SectionName'
+
   }, {
     title: 'Team',
-    key: 'TeamName',
-    align: 'center',
-    dataIndex: 'TeamName'
+    dataIndex: ['employee', 'team', 'TeamName'],
+    // key: 'TeamName',
+    align: 'center' // dataIndex: 'TeamName'
+
   }, {
     title: 'Designation',
-    dataIndex: 'DesignationName',
+    dataIndex: ['employee', 'designation', 'DesignationName'],
+    // dataIndex: 'DesignationName',
     align: 'center',
     key: 'address'
   }, {
@@ -285971,11 +287863,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var _Http__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Http */ "./resources/js/Http.js");
-/* harmony import */ var _api_products__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../api/products */ "./resources/js/api/products.js");
-/* harmony import */ var _api_details__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../api/details */ "./resources/js/api/details.js");
-/* harmony import */ var _components_HenkouComponents_HenkouContainer__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../components/HenkouComponents/HenkouContainer */ "./resources/js/components/HenkouComponents/HenkouContainer.js");
-/* harmony import */ var _utils_HenkouLogs__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../utils/HenkouLogs */ "./resources/js/utils/HenkouLogs.js");
+/* harmony import */ var _components_HenkouComponents_HenkouContainer__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../components/HenkouComponents/HenkouContainer */ "./resources/js/components/HenkouComponents/HenkouContainer.js");
+/* harmony import */ var lodash__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! lodash */ "./node_modules/lodash/lodash.js");
+/* harmony import */ var lodash__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(lodash__WEBPACK_IMPORTED_MODULE_6__);
+/* harmony import */ var _utils_diffDate__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../utils/diffDate */ "./resources/js/utils/diffDate.js");
 
+
+function _objectWithoutProperties(source, excluded) { if (source == null) return {}; var target = _objectWithoutPropertiesLoose(source, excluded); var key, i; if (Object.getOwnPropertySymbols) { var sourceSymbolKeys = Object.getOwnPropertySymbols(source); for (i = 0; i < sourceSymbolKeys.length; i++) { key = sourceSymbolKeys[i]; if (excluded.indexOf(key) >= 0) continue; if (!Object.prototype.propertyIsEnumerable.call(source, key)) continue; target[key] = source[key]; } } return target; }
+
+function _objectWithoutPropertiesLoose(source, excluded) { if (source == null) return {}; var target = {}; var sourceKeys = Object.keys(source); var key, i; for (i = 0; i < sourceKeys.length; i++) { key = sourceKeys[i]; if (excluded.indexOf(key) >= 0) continue; target[key] = source[key]; } return target; }
 
 function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
 
@@ -286012,18 +287908,12 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
 
 
-/* API */
-
-
- // import { useActivePlanStatus } from '../api/planstatus';
-
 /* Components */
 
 
+
+
 /* Utilities */
-
-
-var LogsHelper = new _utils_HenkouLogs__WEBPACK_IMPORTED_MODULE_8__["default"]();
 
 var Henkou = function Henkou(_ref) {
   var title = _ref.title,
@@ -286037,15 +287927,22 @@ var Henkou = function Henkou(_ref) {
     assessment: [],
     products: [],
     logs: [],
-    productsByFirstIndex: []
+    productsByFirstIndex: [],
+    fetchingProducts: false
   }),
       _useState2 = _slicedToArray(_useState, 2),
       state = _useState2[0],
       setState = _useState2[1];
 
+  var products = state.products,
+      plan = state.plan,
+      productsByFirstIndex = state.productsByFirstIndex,
+      fetchingProducts = state.fetchingProducts;
+  console.log(fetchingProducts);
+
   var handleEvent = /*#__PURE__*/function () {
     var _ref2 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee(constructionCode) {
-      var _yield$Http$get, data, status, Assessment, HenkouPlan, LatestProducts, ProductsByFirstIndexRevision;
+      var _yield$Http$get, data, status, Assessment, HenkouPlan, ProductsByFirstIndexRevision;
 
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee$(_context) {
         while (1) {
@@ -286058,39 +287955,22 @@ var Henkou = function Henkou(_ref) {
               _yield$Http$get = _context.sent;
               data = _yield$Http$get.data;
               status = _yield$Http$get.status;
-              Assessment = data.Assessment, HenkouPlan = data.HenkouPlan, LatestProducts = data.LatestProducts, ProductsByFirstIndexRevision = data.ProductsByFirstIndexRevision; // const assessment = await Http.get('/api/master/assessments');
-              // setState((prevState) => ({
-              //     ...prevState,
-              //     assessment
-              // }))
+              Assessment = data.Assessment, HenkouPlan = data.HenkouPlan, ProductsByFirstIndexRevision = data.ProductsByFirstIndexRevision;
 
               if (!(status == 200)) {
                 _context.next = 11;
                 break;
               }
 
-              // setDetail((prevState) => {
-              // 	return {
-              // 		...prevState,
-              // 		...details
-              // 		// plan_status: master.planstatus.find((plan) => plan.id == details.plan_status_id)
-              // 		// 	.plan_status_name
-              // 	};
-              // });
-              // const { data: products, status } = await Http.get(
-              // 	`/api/henkou/plans/${details.customer_code}/products/${details.id}`
-              // );
-              // await consolidatedHenkouLogs(details);
               setState(function (prevState) {
                 return _objectSpread(_objectSpread({}, prevState), {}, {
                   assessment: Assessment,
                   productsByFirstIndex: ProductsByFirstIndexRevision,
-                  logs: LogsHelper.mergeLogs(ProductsByFirstIndexRevision),
-                  plan: _objectSpread(_objectSpread({}, prevState.plan), HenkouPlan),
-                  products: LatestProducts
-                });
-              }); // setStatus(products);
+                  logs: consolidatedHenkouLogs(ProductsByFirstIndexRevision),
+                  plan: _objectSpread(_objectSpread({}, prevState.plan), HenkouPlan) // products: LatestProducts
 
+                });
+              });
               return _context.abrupt("return", 'found');
 
             case 11:
@@ -286109,132 +287989,170 @@ var Henkou = function Henkou(_ref) {
     };
   }();
 
-  var handleUpdateWithDetails = /*#__PURE__*/function () {
-    var _ref3 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee2(details, row) {
-      var productsClone, _status, _status$status$indexO, statusClone, _yield$Http$post, newProducts, statusCode, resUpdate, _resUpdate, _statusClone, _resUpdate2;
+  console;
+
+  var handleUpdateProduct = /*#__PURE__*/function () {
+    var _ref3 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee2(record) {
+      var productIndex, affectedProducts, affectedProductIndex, _productsByFirstIndex, _productsByFirstIndex2, _yield$Http$patch, data, _yield$Http$patch2, _data, _yield$Http$post, updatedHenkou, statusCode, clonedProducts, _yield$Http$patch3, _data2;
 
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee2$(_context2) {
         while (1) {
           switch (_context2.prev = _context2.next) {
             case 0:
-              productsClone = status.filter(function (item) {
+              // console.log(record);
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  fetchingProducts: true
+                });
+              });
+              productIndex = productsByFirstIndex.findIndex(function (item) {
+                return item.id == record.id;
+              }); // console.log(productsByFirstIndex);
+              // console.log(productsByFirstIndex[productIndex]);
+
+              affectedProducts = productsByFirstIndex.filter(function (item) {
                 return item.assessment_id == 1;
               });
+              affectedProductIndex = affectedProducts.findIndex(function (item) {
+                return item.id == record.id;
+              });
+              productsByFirstIndex[productIndex] = record;
+              productsByFirstIndex[productIndex].updated_by = user.EmployeeCode;
 
-              if (!row.finished_date) {
-                _context2.next = 27;
+              if (!record.finished_date) {
+                _context2.next = 33;
                 break;
               }
 
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })] = row;
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })].updated_by = user.EmployeeCode;
-              !row.is_rechecking ? ((_status = status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1]) === null || _status === void 0 ? void 0 : _status.received_date) ? null : status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1].received_date = row.finished_date : productsClone[productsClone.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1] ? ((_status$status$indexO = status[status.indexOf(productsClone[productsClone.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1])]) === null || _status$status$indexO === void 0 ? void 0 : _status$status$indexO.received_date) ? null : status[status.indexOf(productsClone[productsClone.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1])].received_date = row.finished_date : null;
-              statusClone = _toConsumableArray(status);
-              setStatus(statusClone);
+              // productsByFirstIndex[productIndex] = record;
+              // productsByFirstIndex[productIndex].updated_by = user.EmployeeCode;
+              !record.is_rechecking ? ((_productsByFirstIndex = productsByFirstIndex[productIndex + 1]) === null || _productsByFirstIndex === void 0 ? void 0 : _productsByFirstIndex.received_date) ? null : productsByFirstIndex[productIndex + 1].received_date = record.finished_date : affectedProducts[affectedProductIndex + 1] ? ((_productsByFirstIndex2 = productsByFirstIndex[productsByFirstIndex.indexOf(affectedProducts[affectedProductIndex + 1])]) === null || _productsByFirstIndex2 === void 0 ? void 0 : _productsByFirstIndex2.received_date) ? null : productsByFirstIndex[productsByFirstIndex.indexOf(affectedProducts[affectedProductIndex + 1])].received_date = record.finished_date : null; // console.log(affectedProducts);
 
-              if (!row.log) {
-                _context2.next = 16;
+              console.log(affectedProducts[affectedProductIndex + 1]); // console.log(affectedProducts[productIndex]);
+
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  productsByFirstIndex: productsByFirstIndex
+                });
+              });
+
+              if (!([5, 25, 36, 58].indexOf(record.affected_id) == -1)) {
+                _context2.next = 18;
                 break;
               }
 
-              if (!(row.sequence > 2)) {
-                _context2.next = 16;
+              _context2.next = 13;
+              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].patch("api/henkou/plan/".concat(record.plan_id, "/product/").concat(record.id), [productsByFirstIndex[productIndex], record.is_rechecking ? affectedProducts[affectedProductIndex + 1] : productsByFirstIndex[productIndex + 1]]);
+
+            case 13:
+              _yield$Http$patch = _context2.sent;
+              data = _yield$Http$patch.data;
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  productsByFirstIndex: data,
+                  fetchingProducts: false
+                });
+              }); // const { status } = await Http.post(`/api/status/${record.plan_id}`, [
+              // 	productsByFirstIndex[productIndex],
+              // 	record.is_rechecking
+              // 		? affectedProducts[productIndex + 1]
+              // 		: productsByFirstIndex[productIndex + 1]
+              // ]);
+              // if (status == 200) {
+              // 	handleEvent(plan.customer_code);
+              // }
+
+              _context2.next = 23;
+              break;
+
+            case 18:
+              _context2.next = 20;
+              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].patch("api/henkou/plan/".concat(record.plan_id, "/product/").concat(record.id), [productsByFirstIndex[productIndex]]);
+
+            case 20:
+              _yield$Http$patch2 = _context2.sent;
+              _data = _yield$Http$patch2.data;
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  productsByFirstIndex: _data,
+                  fetchingProducts: false
+                });
+              }); // if (status == 200) {
+              // 	handleEvent(plan.customer_code);
+              // }
+
+            case 23:
+              if (!record.log) {
+                _context2.next = 31;
                 break;
               }
 
-              _context2.next = 11;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), {
-                status: status,
+              if (!(record.affected_product.sequence_no > 2)) {
+                _context2.next = 31;
+                break;
+              }
+
+              _context2.next = 27;
+              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(record.plan_id), {
+                products: productsByFirstIndex.filter(function (item) {
+                  return item.rev_no == record.rev_no;
+                }),
                 updated_by: user.EmployeeCode,
                 sectionCode: user.SectionCode,
-                details: details,
-                row: row
+                details: plan,
+                row: record
               });
-
-            case 11:
-              _yield$Http$post = _context2.sent;
-              newProducts = _yield$Http$post.data;
-              statusCode = _yield$Http$post.status;
-              console.log(newProducts, 'newwwwwwwwwwwwwwwwwwwwww');
-
-              if (statusCode == 200) {
-                handleEvent(details.customer_code);
-                setStatus(newProducts);
-              }
-
-            case 16:
-              if (!([5, 25, 36, 58].indexOf(row.affected_id) == -1)) {
-                _context2.next = 22;
-                break;
-              }
-
-              _context2.next = 19;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), [statusClone[statusClone.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })], row.is_rechecking ? productsClone[productsClone.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1] : statusClone[statusClone.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1]]);
-
-            case 19:
-              resUpdate = _context2.sent;
-              _context2.next = 25;
-              break;
-
-            case 22:
-              _context2.next = 24;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), {
-                products: statusClone[status.findIndex(function (element) {
-                  return element.affected_id == row.affected_id;
-                })]
-              });
-
-            case 24:
-              _resUpdate = _context2.sent;
-
-            case 25:
-              _context2.next = 34;
-              break;
 
             case 27:
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })] = row;
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })].updated_by = user.EmployeeCode;
-              _statusClone = _toConsumableArray(status);
-              setStatus(_statusClone);
-              _context2.next = 33;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), {
-                products: _statusClone[status.findIndex(function (element) {
-                  return element.affected_id == row.affected_id;
-                })]
-              });
+              _yield$Http$post = _context2.sent;
+              updatedHenkou = _yield$Http$post.data;
+              statusCode = _yield$Http$post.status;
+
+              if (statusCode == 200) {
+                setState(function (prevState) {
+                  return _objectSpread(_objectSpread({}, prevState), {}, {
+                    productsByFirstIndex: updatedHenkou.products,
+                    fetchingProducts: true,
+                    logs: consolidatedHenkouLogs(updatedHenkou.products),
+                    plan: _objectSpread(_objectSpread({}, prevState.plan), updatedHenkou.details)
+                  });
+                });
+              }
+
+            case 31:
+              _context2.next = 41;
+              break;
 
             case 33:
-              _resUpdate2 = _context2.sent;
+              // productsByFirstIndex[productIndex] = record;
+              // productsByFirstIndex[productIndex].updated_by = user.EmployeeCode;
+              clonedProducts = _toConsumableArray(productsByFirstIndex);
+              console.log(clonedProducts, 'huwhaaaaaaaaat');
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  // products,
+                  productsByFirstIndex: clonedProducts
+                });
+              });
+              _context2.next = 38;
+              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].patch("api/henkou/plan/".concat(record.plan_id, "/product/").concat(record.id), [clonedProducts[productIndex]]);
 
-            case 34:
-              _context2.next = 36;
-              return consolidatedHenkouLogs(details);
+            case 38:
+              _yield$Http$patch3 = _context2.sent;
+              _data2 = _yield$Http$patch3.data;
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  productsByFirstIndex: _data2,
+                  fetchingProducts: false
+                });
+              }); // const { status } = await Http.post(`/api/status/${record.plan_id}`, [
+              // 	clonedProducts[productIndex]
+              // ]);
+              // if (status == 200) {
+              // 	handleEvent(plan.customer_code);
+              // }
 
-            case 36:
+            case 41:
             case "end":
               return _context2.stop();
           }
@@ -286242,118 +288160,112 @@ var Henkou = function Henkou(_ref) {
       }, _callee2);
     }));
 
-    return function handleUpdateWithDetails(_x2, _x3) {
+    return function handleUpdateProduct(_x2) {
       return _ref3.apply(this, arguments);
     };
   }();
 
   var handleBorrow = /*#__PURE__*/function () {
-    var _ref4 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee3(details, row) {
-      var statusClone, resUpdate, _resUpdate3, _statusClone2, _resUpdate4, _yield$Http$post2, newProducts, statusCode;
+    var _ref4 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee3(record) {
+      var _yield$Http$post2, updatedHenkou, statusCode;
 
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee3$(_context3) {
         while (1) {
           switch (_context3.prev = _context3.next) {
             case 0:
-              if (!row.finished_date) {
-                _context3.next = 17;
-                break;
-              }
-
-              // setLogs((prevState) => [
-              // 	...prevState,
-              // 	{
-              // 		log: row.log,
-              // 		created_at: row.created_at
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  fetchingProducts: true
+                });
+              }); // const productIndex = productsByFirstIndex.findIndex((item) => item.id == record.id);
+              // if (record.finished_date) {
+              // 	productsByFirstIndex[productIndex] = record;
+              // 	// productsByFirstIndex[productIndex].updated_by = user.EmployeeCode;
+              // 	productsByFirstIndex[productIndex + 1]
+              // 		? (productsByFirstIndex[productIndex + 1].received_date = record.finished_date)
+              // 		: null;
+              // 	const clonedProducts = [...productsByFirstIndex];
+              // 	setState((prevState) => ({ ...prevState, productsByFirstIndex: clonedProducts }));
+              // 	if ([5, 25, 36, 58].indexOf(record.affected_id) == -1) {
+              // 		// const resUpdate = await Http.post(`/api/status/${record.plan_id}`, [
+              // 		// 	clonedProducts[productIndex],
+              // 		// 	clonedProducts[productIndex + 1]
+              // 		// ]);
+              // 		const {
+              // 			data
+              // 		} = await Http.patch(`api/henkou/plan/${record.plan_id}/product/${record.id}`, [
+              // 			clonedProducts[productIndex],
+              // 			clonedProducts[productIndex + 1]
+              // 		]);
+              // 		setState((prevState) => ({
+              // 			...prevState,
+              // 			productsByFirstIndex: data,
+              // 			fetchingProducts: false
+              // 		}));
+              // 	} else {
+              // 		const {
+              // 			data
+              // 		} = await Http.patch(`api/henkou/plan/${record.plan_id}/product/${record.id}`, [
+              // 			productsByFirstIndex[productIndex]
+              // 		]);
+              // 		setState((prevState) => ({
+              // 			...prevState,
+              // 			productsByFirstIndex: data,
+              // 			fetchingProducts: false
+              // 		}));
+              // 		// const resUpdate = await Http.post(`/api/status/${record.plan_id}`, [
+              // 		// 	clonedProducts[productIndex]
+              // 		// ]);
               // 	}
-              // ]);
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })] = row;
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })].updated_by = user.EmployeeCode;
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1] ? status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1].received_date = row.finished_date : null;
-              statusClone = _toConsumableArray(status);
-              setStatus(statusClone);
+              // } else {
+              // 	productsByFirstIndex[productIndex] = record;
+              // 	productsByFirstIndex[productIndex].updated_by = user.EmployeeCode;
+              // 	setState((prevState) => ({ ...prevState, productsByFirstIndex }));
+              // 	// const resUpdate = await Http.post(`/api/status/${record.plan_id}`, [
+              // 	// 	products[productIndex]
+              // 	// ]);
+              // 	const {
+              // 		data
+              // 	} = await Http.patch(`api/henkou/plan/${record.plan_id}/product/${record.id}`, [
+              // 		productsByFirstIndex[productIndex]
+              // 	]);
+              // 	setState((prevState) => ({
+              // 		...prevState,
+              // 		productsByFirstIndex: data,
+              // 		fetchingProducts: false
+              // 	}));
+              // }
 
-              if (!([5, 25, 36, 58].indexOf(row.affected_id) == -1)) {
-                _context3.next = 12;
-                break;
-              }
-
-              _context3.next = 9;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), [statusClone[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })], statusClone[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1]]);
-
-            case 9:
-              resUpdate = _context3.sent;
-              _context3.next = 15;
-              break;
-
-            case 12:
-              _context3.next = 14;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), {
-                products: statusClone[status.findIndex(function (element) {
-                  return element.affected_id == row.affected_id;
-                })]
-              });
-
-            case 14:
-              _resUpdate3 = _context3.sent;
-
-            case 15:
-              _context3.next = 24;
-              break;
-
-            case 17:
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })] = row;
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })].updated_by = user.EmployeeCode;
-              _statusClone2 = _toConsumableArray(status);
-              setStatus(_statusClone2);
-              _context3.next = 23;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), {
-                products: _statusClone2[status.findIndex(function (element) {
-                  return element.affected_id == row.affected_id;
-                })]
-              });
-
-            case 23:
-              _resUpdate4 = _context3.sent;
-
-            case 24:
-              _context3.next = 26;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), {
-                status: status,
+              _context3.next = 3;
+              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(record.plan_id), {
+                products: productsByFirstIndex.filter(function (item) {
+                  return item.rev_no == record.rev_no;
+                }),
                 updated_by: user.EmployeeCode,
                 sectionCode: user.SectionCode,
-                details: details,
-                row: row
+                details: plan,
+                row: record
               });
 
-            case 26:
+            case 3:
               _yield$Http$post2 = _context3.sent;
-              newProducts = _yield$Http$post2.data;
+              updatedHenkou = _yield$Http$post2.data;
               statusCode = _yield$Http$post2.status;
 
               // console.log(newProducts, 'newwwwwwwwwwwwwwwwwwwwww');
               if (statusCode == 200) {
-                handleEvent(details.customer_code);
-                setStatus(newProducts);
+                // handleEvent(record.customer_code);
+                setState(function (prevState) {
+                  return _objectSpread(_objectSpread({}, prevState), {}, {
+                    productsByFirstIndex: updatedHenkou.products,
+                    fetchingProducts: false,
+                    logs: consolidatedHenkouLogs(updatedHenkou.products),
+                    plan: _objectSpread(_objectSpread({}, prevState.plan), updatedHenkou.details)
+                  });
+                });
               }
 
-            case 30:
+            case 7:
             case "end":
               return _context3.stop();
           }
@@ -286361,148 +288273,50 @@ var Henkou = function Henkou(_ref) {
       }, _callee3);
     }));
 
-    return function handleBorrow(_x4, _x5) {
+    return function handleBorrow(_x3) {
       return _ref4.apply(this, arguments);
     };
   }();
 
-  var handleUpdate = /*#__PURE__*/function () {
-    var _ref5 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee4(details, row, key) {
-      var statusClone, _statusClone3, resUpdate, _resUpdate5, products, _resUpdate6, _products, _resUpdate7;
+  var handleUpdateAssessment = /*#__PURE__*/function () {
+    var _ref5 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee4(record) {
+      var productIndex, _yield$Http$patch4, data;
 
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee4$(_context4) {
         while (1) {
           switch (_context4.prev = _context4.next) {
             case 0:
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })] = row;
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })].updated_by = user.EmployeeCode;
-              statusClone = _toConsumableArray(status);
-              setStatus(statusClone);
-
-              if (!(key == 'finished_date')) {
-                _context4.next = 19;
-                break;
-              }
-
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1] ? status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1].received_date ? null : status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1].received_date = row.finished_date : null;
-              _statusClone3 = _toConsumableArray(status);
-              setStatus(_statusClone3); // if (row.log) {
-              // 	setLogs((prevState) => {
-              // 		return [
-              // 			...prevState,
-              // 			prevState.find((el) => el.id == row.id)
-              // 				? prevState.find((el) => el.id == row.id).log
-              // 					? false
-              // 					: {
-              // 							id: row.id,
-              // 							log: row.log,
-              // 							created_at: row.created_at
-              // 					  }
-              // 				: {
-              // 						id: row.id,
-              // 						log: row.log,
-              // 						created_at: row.created_at
-              // 				  }
-              // 		];
-              // 	});
-              // }
-
-              if (!([5, 25, 36, 58].indexOf(row.affected_id) == -1)) {
-                _context4.next = 14;
-                break;
-              }
-
-              _context4.next = 11;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), [status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })], status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1]]);
-
-            case 11:
-              resUpdate = _context4.sent;
-              _context4.next = 17;
-              break;
-
-            case 14:
-              _context4.next = 16;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), {
-                products: status[status.findIndex(function (element) {
-                  return element.affected_id == row.affected_id;
-                })]
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  fetchingProducts: true
+                });
               });
+              productIndex = productsByFirstIndex.findIndex(function (item) {
+                return item.id == record.id;
+              }); // console.log(record, 'recorddddddddddddddddddd');
+              // console.log(productsByFirstIndex[productIndex], 'wopppppppppppp');
 
-            case 16:
-              _resUpdate5 = _context4.sent;
+              productsByFirstIndex[productIndex] = record;
+              productsByFirstIndex[productIndex].updated_by = user.EmployeeCode; // setState((prevState) => ({ ...prevState, productsByFirstIndex }));
 
-            case 17:
-              _context4.next = 36;
-              break;
+              _context4.next = 6;
+              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].patch("api/henkou/plan/".concat(record.plan_id, "/product/").concat(record.id), [productsByFirstIndex[productIndex]]);
 
-            case 19:
-              if (!(key !== 'log')) {
-                _context4.next = 36;
-                break;
-              }
+            case 6:
+              _yield$Http$patch4 = _context4.sent;
+              data = _yield$Http$patch4.data;
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  productsByFirstIndex: data,
+                  fetchingProducts: false
+                });
+              }); // setState((prevState) => ({
+              // 	...prevState,
+              // 	productsByFirstIndex: data,
+              // }));
+              // handleEvent(plan.customer_code);
 
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })] = row;
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })].updated_by = user.EmployeeCode;
-
-              if (!(status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })].assessment_id !== 1)) {
-                _context4.next = 31;
-                break;
-              }
-
-              status[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1].received_date = moment__WEBPACK_IMPORTED_MODULE_3___default()().utc().local().format('YYYY-MM-DD HH:mm:ss');
-              products = _toConsumableArray(status);
-              setStatus(products);
-              _context4.next = 28;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), [products[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              })], products[status.findIndex(function (element) {
-                return element.affected_id == row.affected_id;
-              }) + 1]]);
-
-            case 28:
-              _resUpdate6 = _context4.sent;
-              _context4.next = 36;
-              break;
-
-            case 31:
-              _products = _toConsumableArray(status);
-              setStatus(_products);
-              _context4.next = 35;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].post("/api/status/".concat(details.id), {
-                products: _products[status.findIndex(function (element) {
-                  return element.affected_id == row.affected_id;
-                })]
-              });
-
-            case 35:
-              _resUpdate7 = _context4.sent;
-
-            case 36:
-              setDetail(details); // handleEvent(details.customer_code);
-
-            case 37:
+            case 9:
             case "end":
               return _context4.stop();
           }
@@ -286510,90 +288324,64 @@ var Henkou = function Henkou(_ref) {
       }, _callee4);
     }));
 
-    return function handleUpdate(_x6, _x7, _x8) {
+    return function handleUpdateAssessment(_x4) {
       return _ref5.apply(this, arguments);
     };
   }();
 
-  var consolidatedHenkouLogs = /*#__PURE__*/function () {
-    var _ref6 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee5(details) {
-      var _details$rev_no$split, _details$rev_no$split2, firstDigit, secondDigit, _yield$Http$get2, productsLogs, statusCode, productLogs, detailsLogs, pendingLogs, henkouLogs, mergeLogs;
+  var consolidatedHenkouLogs = function consolidatedHenkouLogs(products) {
+    var THreleasing = [1, 6, 26, 37];
+    var productLogs = products.map(function (_ref6) {
+      var pendings = _ref6.pendings,
+          rest = _objectWithoutProperties(_ref6, ["pendings"]);
 
-      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee5$(_context5) {
-        while (1) {
-          switch (_context5.prev = _context5.next) {
-            case 0:
-              _details$rev_no$split = details === null || details === void 0 ? void 0 : details.rev_no.split('-'), _details$rev_no$split2 = _slicedToArray(_details$rev_no$split, 2), firstDigit = _details$rev_no$split2[0], secondDigit = _details$rev_no$split2[1];
-              _context5.next = 3;
-              return _Http__WEBPACK_IMPORTED_MODULE_4__["default"].get("api/henkou/plans/".concat(details.customer_code, "/revision/").concat(firstDigit));
+      return _objectSpread({}, rest);
+    }).filter(function (_ref7) {
+      var affected_id = _ref7.affected_id;
+      return THreleasing.indexOf(affected_id) == -1;
+    });
+    var detailsLogs = products.filter(function (val, id, arr) {
+      return arr.findIndex(function (item) {
+        return item.plan.logs === val.plan.logs && item.plan.rev_no === val.plan.rev_no;
+      }) === id;
+    }).map(function (val) {
+      return val.plan;
+    });
+    var pendingLogs = products.map(function (item) {
+      return item.pendings.map(function (obj) {
+        return _objectSpread(_objectSpread({}, obj), {}, {
+          product_category: item.affected_product.product_category
+        });
+      });
+    }).flat(1);
+    var henkouLogs = [].concat(_toConsumableArray(detailsLogs), _toConsumableArray(productLogs));
+    var mergeLogs = [].concat(_toConsumableArray(henkouLogs), _toConsumableArray(pendingLogs));
+    return mergeLogs.map(function (item) {
+      var _item$affected_produc, _item$product_categor;
 
-            case 3:
-              _yield$Http$get2 = _context5.sent;
-              productsLogs = _yield$Http$get2.data;
-              statusCode = _yield$Http$get2.status;
+      return _objectSpread(_objectSpread({}, item), {}, {
+        id: item.id,
+        borrow_details: item.borrow_details,
+        rev_no: item.rev_no,
+        product_name: (item === null || item === void 0 ? void 0 : (_item$affected_produc = item.affected_product) === null || _item$affected_produc === void 0 ? void 0 : _item$affected_produc.product_category.product_name) || (item === null || item === void 0 ? void 0 : (_item$product_categor = item.product_category) === null || _item$product_categor === void 0 ? void 0 : _item$product_categor.product_name),
+        updated_by: item.updated_by,
+        log: item.logs || item.log,
+        created_at: item.created_at
+      });
+    }).sort(function (a, b) {
+      return moment__WEBPACK_IMPORTED_MODULE_3___default()(a.created_at).diff(b.created_at);
+    });
+  };
 
-              if (statusCode == 200) {
-                productLogs = productsLogs.map(function (item) {
-                  var _item$details;
-
-                  return _objectSpread(_objectSpread({}, item), {}, {
-                    logs: item.log,
-                    rev_no: item === null || item === void 0 ? void 0 : (_item$details = item.details) === null || _item$details === void 0 ? void 0 : _item$details.rev_no
-                  });
-                });
-                detailsLogs = productLogs.filter(function (val, id, arr) {
-                  return arr.findIndex(function (item) {
-                    return item.plan.logs === val.plan.logs && item.plan.rev_no === val.plan.rev_no;
-                  }) === id;
-                }).map(function (val) {
-                  return val.plan;
-                });
-                pendingLogs = productLogs.map(function (item) {
-                  return item === null || item === void 0 ? void 0 : item.pendings;
-                }).flat(1);
-                henkouLogs = [].concat(_toConsumableArray(detailsLogs), _toConsumableArray(productLogs));
-                mergeLogs = [].concat(_toConsumableArray(henkouLogs), _toConsumableArray(pendingLogs));
-                setLogs(mergeLogs.map(function (item) {
-                  var _item$details2, _item$affected_produc, _item$affected_produc2;
-
-                  return _objectSpread(_objectSpread({}, item), {}, {
-                    id: item.id,
-                    borrow_details: item.borrow_details,
-                    rev_no: (item === null || item === void 0 ? void 0 : item.rev_no) ? item.rev_no : item === null || item === void 0 ? void 0 : (_item$details2 = item.details) === null || _item$details2 === void 0 ? void 0 : _item$details2.rev_no,
-                    product_name: item === null || item === void 0 ? void 0 : (_item$affected_produc = item.affected_product) === null || _item$affected_produc === void 0 ? void 0 : (_item$affected_produc2 = _item$affected_produc.product) === null || _item$affected_produc2 === void 0 ? void 0 : _item$affected_produc2.product_name,
-                    updated_by: item.updated_by,
-                    log: item.logs,
-                    created_at: item.created_at
-                  });
-                }).sort(function (a, b) {
-                  return moment__WEBPACK_IMPORTED_MODULE_3___default()(a.created_at).diff(b.created_at);
-                }));
-              }
-
-            case 7:
-            case "end":
-              return _context5.stop();
-          }
-        }
-      }, _callee5);
-    }));
-
-    return function consolidatedHenkouLogs(_x9) {
-      return _ref6.apply(this, arguments);
-    };
-  }();
-
-  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_components_HenkouComponents_HenkouContainer__WEBPACK_IMPORTED_MODULE_7__["default"] // handleEvent={handleEvent}
-  // handleUpdate={handleUpdate}
-  , {
+  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_components_HenkouComponents_HenkouContainer__WEBPACK_IMPORTED_MODULE_5__["default"], {
     events: {
       handleEvent: handleEvent,
-      handleUpdate: handleUpdate,
+      handleUpdateAssessment: handleUpdateAssessment,
       handleBorrow: handleBorrow,
       consolidatedHenkouLogs: consolidatedHenkouLogs,
-      handleUpdateWithDetails: handleUpdateWithDetails
+      handleUpdateProduct: handleUpdateProduct
     },
-    props: state // product={master.products}
+    props: state // product={master.products}x
 
   });
 };
@@ -286617,7 +288405,7 @@ var mapStateToProps = function mapStateToProps(state) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* WEBPACK VAR INJECTION */(function(process) {/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/regenerator */ "./node_modules/@babel/runtime/regenerator/index.js");
+/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/regenerator */ "./node_modules/@babel/runtime/regenerator/index.js");
 /* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
@@ -286631,6 +288419,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _utils_HenkouPlans__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../utils/HenkouPlans */ "./resources/js/utils/HenkouPlans.js");
 /* harmony import */ var antd__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! antd */ "./node_modules/antd/es/index.js");
 
+
+function _extends() { _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+
+function _objectWithoutProperties(source, excluded) { if (source == null) return {}; var target = _objectWithoutPropertiesLoose(source, excluded); var key, i; if (Object.getOwnPropertySymbols) { var sourceSymbolKeys = Object.getOwnPropertySymbols(source); for (i = 0; i < sourceSymbolKeys.length; i++) { key = sourceSymbolKeys[i]; if (excluded.indexOf(key) >= 0) continue; if (!Object.prototype.propertyIsEnumerable.call(source, key)) continue; target[key] = source[key]; } } return target; }
+
+function _objectWithoutPropertiesLoose(source, excluded) { if (source == null) return {}; var target = {}; var sourceKeys = Object.keys(source); var key, i; for (i = 0; i < sourceKeys.length; i++) { key = sourceKeys[i]; if (excluded.indexOf(key) >= 0) continue; target[key] = source[key]; } return target; }
 
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
 
@@ -286677,7 +288471,8 @@ var Home = function Home(_ref) {
     teams: [],
     planType: [],
     planStatus: [],
-    loading: false
+    loading: false,
+    reportModalVisibility: false
   }),
       _useState2 = _slicedToArray(_useState, 2),
       state = _useState2[0],
@@ -286875,11 +288670,11 @@ var Home = function Home(_ref) {
 
             case 2:
               _context3.t0 = title;
-              _context3.next = _context3.t0 === 'Date Range' ? 5 : _context3.t0 === 'Department' ? 6 : _context3.t0 === 'Section' ? 13 : _context3.t0 === 'Team' ? 20 : _context3.t0 === 'House Type' ? 22 : _context3.t0 === 'Henkou Type' ? 23 : _context3.t0 === 'Henkou Status' ? 24 : _context3.t0 === 'Plan Status' ? 25 : 26;
+              _context3.next = _context3.t0 === 'Date Range' ? 5 : _context3.t0 === 'Department' ? 6 : _context3.t0 === 'Section' ? 13 : _context3.t0 === 'Team' ? 21 : _context3.t0 === 'House Type' ? 23 : _context3.t0 === 'Henkou Type' ? 24 : _context3.t0 === 'Henkou Status' ? 25 : _context3.t0 === 'Plan Status' ? 26 : 27;
               break;
 
             case 5:
-              return _context3.abrupt("break", 26);
+              return _context3.abrupt("break", 27);
 
             case 6:
               form.setFieldsValue({
@@ -286902,13 +288697,14 @@ var Home = function Home(_ref) {
                   loading: false
                 });
               });
-              return _context3.abrupt("break", 26);
+              return _context3.abrupt("break", 27);
 
             case 13:
               form.setFieldsValue({
                 TeamName: null
               });
-              _context3.next = 16;
+              console.log(form.getFieldValue('DepartmentName'));
+              _context3.next = 17;
               return _Http__WEBPACK_IMPORTED_MODULE_6__["default"].get('api/department/{dep_id}/section/{sec_id}/teams', {
                 params: {
                   dep_id: form.getFieldValue('DepartmentName'),
@@ -286916,7 +288712,7 @@ var Home = function Home(_ref) {
                 }
               });
 
-            case 16:
+            case 17:
               _yield$Http$get9 = _context3.sent;
               teams = _yield$Http$get9.data;
               setState(function (prevState) {
@@ -286925,24 +288721,24 @@ var Home = function Home(_ref) {
                   loading: false
                 });
               });
-              return _context3.abrupt("break", 26);
+              return _context3.abrupt("break", 27);
 
-            case 20:
-              return _context3.abrupt("break", 26);
-
-            case 22:
-              return _context3.abrupt("break", 26);
+            case 21:
+              return _context3.abrupt("break", 27);
 
             case 23:
-              return _context3.abrupt("break", 26);
+              return _context3.abrupt("break", 27);
 
             case 24:
-              return _context3.abrupt("break", 26);
+              return _context3.abrupt("break", 27);
 
             case 25:
-              return _context3.abrupt("break", 26);
+              return _context3.abrupt("break", 27);
 
             case 26:
+              return _context3.abrupt("break", 27);
+
+            case 27:
             case "end":
               return _context3.stop();
           }
@@ -287006,7 +288802,94 @@ var Home = function Home(_ref) {
   Object(react__WEBPACK_IMPORTED_MODULE_1__["useEffect"])(function () {
     document.title = title || null;
   }, [title]);
-  console.log(process.env.MIX_ASSET_URL);
+
+  var handleOnClickReports = function handleOnClickReports() {
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        reportModalVisibility: true
+      });
+    });
+  };
+
+  var handleOnCancelReports = function handleOnCancelReports() {
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        reportModalVisibility: false
+      });
+    });
+  };
+
+  var handleOnOkReports = function handleOnOkReports() {
+    console.log(plans);
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        reportModalVisibility: false
+      });
+    });
+  };
+
+  var TableTransfer = function TableTransfer(_ref6) {
+    var leftColumns = _ref6.leftColumns,
+        rightColumns = _ref6.rightColumns,
+        restProps = _objectWithoutProperties(_ref6, ["leftColumns", "rightColumns"]);
+
+    return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_9__["Transfer"], _extends({}, restProps, {
+      showSelectAll: false
+    }), function (_ref7) {
+      var direction = _ref7.direction,
+          filteredItems = _ref7.filteredItems,
+          onItemSelectAll = _ref7.onItemSelectAll,
+          onItemSelect = _ref7.onItemSelect,
+          listSelectedKeys = _ref7.selectedKeys,
+          listDisabled = _ref7.disabled;
+      var columns = direction === 'left' ? leftColumns : rightColumns;
+      var rowSelection = {
+        getCheckboxProps: function getCheckboxProps(item) {
+          return {
+            disabled: listDisabled || item.disabled
+          };
+        },
+        onSelectAll: function onSelectAll(selected, selectedRows) {
+          var treeSelectedKeys = selectedRows.filter(function (item) {
+            return !item.disabled;
+          }).map(function (_ref8) {
+            var key = _ref8.key;
+            return key;
+          });
+          var diffKeys = selected ? difference(treeSelectedKeys, listSelectedKeys) : difference(listSelectedKeys, treeSelectedKeys);
+          onItemSelectAll(diffKeys, selected);
+        },
+        onSelect: function onSelect(_ref9, selected) {
+          var key = _ref9.key;
+          onItemSelect(key, selected);
+        },
+        selectedRowKeys: listSelectedKeys
+      };
+      return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_9__["Table"], {
+        rowSelection: rowSelection,
+        columns: columns,
+        dataSource: filteredItems,
+        size: "small",
+        className: 'affected-products' // scroll={{ x: 'max-content', y: 'calc(100vh - 25em)' }}
+        // scroll={{ y: 'calc(100vh - 25em)' }}
+        ,
+        style: {
+          pointerEvents: listDisabled ? 'none' : null
+        },
+        onRow: function onRow(_ref10) {
+          var key = _ref10.key,
+              itemDisabled = _ref10.disabled;
+          return {
+            onClick: function onClick() {
+              if (itemDisabled || listDisabled) return;
+              onItemSelect(key, !listSelectedKeys.includes(key));
+            }
+          };
+        }
+      });
+    });
+  };
+
   return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_9__["Spin"], {
     tip: "Loading...",
     wrapperClassName: "ant-advanced-search-form",
@@ -287016,7 +288899,8 @@ var Home = function Home(_ref) {
     events: {
       handleSelectOnChange: handleSelectOnChange,
       handleOnEnterCustomerCode: handleOnEnterCustomerCode,
-      handleFetchPlans: handleFetchPlans
+      handleFetchPlans: handleFetchPlans,
+      handleOnClickReports: handleOnClickReports
     }
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("div", {
     style: {
@@ -287063,7 +288947,41 @@ var Home = function Home(_ref) {
     scroll: {
       x: 'max-content'
     }
-  })))));
+  }))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_9__["Modal"], {
+    title: "Generate Report",
+    onOk: handleOnOkReports,
+    okText: "Register",
+    onCancel: handleOnCancelReports,
+    bodyStyle: {
+      padding: 10
+    } // okButtonProps={{
+    // 	disabled: state.thSelectedPlan.some((item) => !item.finished_date)
+    // }}
+    // confirmLoading={confirmLoading}
+    ,
+    visible: state.reportModalVisibility
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(TableTransfer, {
+    rowKey: function rowKey(record) {
+      return record.product_key;
+    },
+    titles: ['Columns', 'Selected Columns'],
+    dataSource: products,
+    targetKeys: targetKeys,
+    disabled: disabled,
+    showSearch: showSearch,
+    onChange: handleTransferOnChange,
+    filterOption: function filterOption(inputValue, item) {
+      return (// item.designations.findIndex(
+        // 	(item) =>
+        // 		item.department.DepartmentName.toLowerCase() ==
+        // 		inputValue.toLowerCase()
+        // ) !== -1 ||
+        item.product_name.toLowerCase().indexOf(inputValue.toLowerCase()) !== -1
+      );
+    },
+    leftColumns: leftTableColumns,
+    rightColumns: rightTableColumns
+  }))));
 };
 
 var mapStateToProps = function mapStateToProps(state) {
@@ -287073,7 +288991,6 @@ var mapStateToProps = function mapStateToProps(state) {
 };
 
 /* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_2__["connect"])(mapStateToProps)(Home));
-/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../../../node_modules/process/browser.js */ "./node_modules/process/browser.js")))
 
 /***/ }),
 
@@ -288355,9 +290272,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
 /* harmony import */ var _api_products__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../api/products */ "./resources/js/api/products.js");
 /* harmony import */ var _utils_withSearch_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/withSearch.jsx */ "./resources/js/utils/withSearch.jsx");
-/* harmony import */ var _components_ProductsComponents_ManageProductsColumns__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../components/ProductsComponents/ManageProductsColumns */ "./resources/js/components/ProductsComponents/ManageProductsColumns.js");
-/* harmony import */ var _components_ProductsComponents_DraggableTable__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../components/ProductsComponents/DraggableTable */ "./resources/js/components/ProductsComponents/DraggableTable.jsx");
-/* harmony import */ var _Http__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../Http */ "./resources/js/Http.js");
+/* harmony import */ var qs__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! qs */ "./node_modules/qs/lib/index.js");
+/* harmony import */ var qs__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(qs__WEBPACK_IMPORTED_MODULE_6__);
+/* harmony import */ var _components_ProductsComponents_ManageProductsColumns__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../components/ProductsComponents/ManageProductsColumns */ "./resources/js/components/ProductsComponents/ManageProductsColumns.js");
+/* harmony import */ var _components_ProductsComponents_DraggableTable__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../components/ProductsComponents/DraggableTable */ "./resources/js/components/ProductsComponents/DraggableTable.jsx");
+/* harmony import */ var _Http__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../Http */ "./resources/js/Http.js");
 
 
 function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
@@ -288404,6 +290323,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
 
 
+
 var Option = antd__WEBPACK_IMPORTED_MODULE_2__["Select"].Option;
 
 var Products = function Products(_ref) {
@@ -288418,28 +290338,35 @@ var Products = function Products(_ref) {
 
   var _useState = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])({
     visible: false,
-    title: 'Add Product'
+    title: 'Add Product',
+    toEditProductKey: '',
+    visiblePopConfirm: false,
+    toDeleteProductKey: ''
   }),
       _useState2 = _slicedToArray(_useState, 2),
       modal = _useState2[0],
       setModal = _useState2[1];
+
+  var toEditProductKey = modal.toEditProductKey,
+      visiblePopConfirm = modal.visiblePopConfirm,
+      toDeleteProductKey = modal.toDeleteProductKey;
 
   var _useMasterState = Object(_api_products__WEBPACK_IMPORTED_MODULE_4__["useMasterState"])(user),
       _useMasterState2 = _slicedToArray(_useMasterState, 2),
       state = _useMasterState2[0],
       setState = _useMasterState2[1];
 
-  var products = state.products,
+  var toSoftDelete = state.toSoftDelete,
+      toUpsert = state.toUpsert,
+      products = state.products,
       affectedProducts = state.affectedProducts,
       loading = state.loading,
       selectedPlanStatus = state.selectedPlanStatus,
       planstatus = state.planstatus,
+      designations = state.designations,
       departments = state.departments,
       sections = state.sections,
-      teams = state.teams,
-      selectedDepartments = state.selectedDepartments,
-      selectedSections = state.selectedSections,
-      selectedTeams = state.selectedTeams;
+      teams = state.teams;
 
   var _useState3 = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])({
     targetKeys: [],
@@ -288450,6 +290377,7 @@ var Products = function Products(_ref) {
       transfer = _useState4[0],
       setTransfer = _useState4[1];
 
+  console.log(products, 'prorororororo');
   var targetKeys = transfer.targetKeys,
       disabled = transfer.disabled,
       showSearch = transfer.showSearch;
@@ -288459,7 +290387,7 @@ var Products = function Products(_ref) {
 
   var onChangePlanStatus = /*#__PURE__*/function () {
     var _ref2 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee(value) {
-      var _yield$Http$get, process, _yield$Http$get2, _products;
+      var planStatusID, _yield$Http$get, process, _yield$Http$get2, _products;
 
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee$(_context) {
         while (1) {
@@ -288472,36 +290400,35 @@ var Products = function Products(_ref) {
               });
 
               if (!(value !== 0)) {
-                _context.next = 9;
+                _context.next = 11;
                 break;
               }
 
-              _context.next = 4;
-              return _Http__WEBPACK_IMPORTED_MODULE_8__["default"].get("/api/products/planstatus/".concat(value));
+              planStatusID = value;
+              _context.next = 5;
+              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].get("/api/products/planstatus/".concat(planStatusID));
 
-            case 4:
+            case 5:
               _yield$Http$get = _context.sent;
               process = _yield$Http$get.data;
+              console.log(process);
               setState(function (prevState) {
                 return _objectSpread(_objectSpread({}, prevState), {}, {
                   loading: false,
-                  affectedProducts: process.map(function (_ref3) {
-                    var product = _ref3.product,
-                        item = _objectWithoutProperties(_ref3, ["product"]);
-
-                    return _objectSpread(_objectSpread({}, product), item);
+                  affectedProducts: process.sort(function (a, b) {
+                    return a.sequence_no - b.sequence_no;
                   }),
                   selectedPlanStatus: value
                 });
               });
-              _context.next = 14;
+              _context.next = 16;
               break;
 
-            case 9:
-              _context.next = 11;
-              return _Http__WEBPACK_IMPORTED_MODULE_8__["default"].get("/api/master/products");
-
             case 11:
+              _context.next = 13;
+              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].get("/api/master/products");
+
+            case 13:
               _yield$Http$get2 = _context.sent;
               _products = _yield$Http$get2.data;
               setState(function (prevState) {
@@ -288512,7 +290439,7 @@ var Products = function Products(_ref) {
                 });
               });
 
-            case 14:
+            case 16:
             case "end":
               return _context.stop();
           }
@@ -288525,20 +290452,20 @@ var Products = function Products(_ref) {
     };
   }();
 
-  var TableTransfer = function TableTransfer(_ref4) {
-    var leftColumns = _ref4.leftColumns,
-        rightColumns = _ref4.rightColumns,
-        restProps = _objectWithoutProperties(_ref4, ["leftColumns", "rightColumns"]);
+  var TableTransfer = function TableTransfer(_ref3) {
+    var leftColumns = _ref3.leftColumns,
+        rightColumns = _ref3.rightColumns,
+        restProps = _objectWithoutProperties(_ref3, ["leftColumns", "rightColumns"]);
 
     return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_2__["Transfer"], _extends({}, restProps, {
       showSelectAll: false
-    }), function (_ref5) {
-      var direction = _ref5.direction,
-          filteredItems = _ref5.filteredItems,
-          onItemSelectAll = _ref5.onItemSelectAll,
-          onItemSelect = _ref5.onItemSelect,
-          listSelectedKeys = _ref5.selectedKeys,
-          listDisabled = _ref5.disabled;
+    }), function (_ref4) {
+      var direction = _ref4.direction,
+          filteredItems = _ref4.filteredItems,
+          onItemSelectAll = _ref4.onItemSelectAll,
+          onItemSelect = _ref4.onItemSelect,
+          listSelectedKeys = _ref4.selectedKeys,
+          listDisabled = _ref4.disabled;
       var columns = direction === 'left' ? leftColumns : rightColumns;
       var rowSelection = {
         getCheckboxProps: function getCheckboxProps(item) {
@@ -288549,15 +290476,15 @@ var Products = function Products(_ref) {
         onSelectAll: function onSelectAll(selected, selectedRows) {
           var treeSelectedKeys = selectedRows.filter(function (item) {
             return !item.disabled;
-          }).map(function (_ref6) {
-            var key = _ref6.key;
+          }).map(function (_ref5) {
+            var key = _ref5.key;
             return key;
           });
           var diffKeys = selected ? difference(treeSelectedKeys, listSelectedKeys) : difference(listSelectedKeys, treeSelectedKeys);
           onItemSelectAll(diffKeys, selected);
         },
-        onSelect: function onSelect(_ref7, selected) {
-          var key = _ref7.key;
+        onSelect: function onSelect(_ref6, selected) {
+          var key = _ref6.key;
           onItemSelect(key, selected);
         },
         selectedRowKeys: listSelectedKeys
@@ -288567,17 +290494,15 @@ var Products = function Products(_ref) {
         columns: columns,
         dataSource: filteredItems,
         size: "small",
-        scroll: {
-          x: 'max-content',
-          y: 'calc(100vh - 25em)'
-        } // scroll={{ y: 'calc(100vh - 10em)' }}
+        className: 'affected-products' // scroll={{ x: 'max-content', y: 'calc(100vh - 25em)' }}
+        // scroll={{ y: 'calc(100vh - 25em)' }}
         ,
         style: {
           pointerEvents: listDisabled ? 'none' : null
         },
-        onRow: function onRow(_ref8) {
-          var key = _ref8.key,
-              itemDisabled = _ref8.disabled;
+        onRow: function onRow(_ref7) {
+          var key = _ref7.key,
+              itemDisabled = _ref7.disabled;
           return {
             onClick: function onClick() {
               if (itemDisabled || listDisabled) return;
@@ -288590,9 +290515,24 @@ var Products = function Products(_ref) {
   };
 
   var handleModal = function handleModal() {
+    // form.resetFields();
+    form.setFieldsValue({
+      product: '',
+      departments: user.DepartmentCode,
+      sections: [user.SectionCode],
+      teams: [user.TeamCode]
+    });
     setModal(_objectSpread(_objectSpread({}, modal), {}, {
-      visible: true
+      visible: true,
+      title: 'Add Product'
     }));
+    handleDesignation(); // setState((prevState) => ({
+    // 	...prevState,
+    // 	selectedDepartments: user.DepartmentCode,
+    // 	selectedSections: [user.SectionCode],
+    // 	selectedTeams: [user.TeamCode]
+    // }));
+
     setTransfer(function (prevState) {
       return _objectSpread(_objectSpread({}, prevState), {}, {
         targetKeys: affectedProducts.map(function (obj) {
@@ -288603,43 +290543,302 @@ var Products = function Products(_ref) {
   };
 
   var modalCancel = function modalCancel() {
-    setModal(_objectSpread(_objectSpread({}, modal), {}, {
-      visible: false
-    }));
-  };
-
-  var modalOk = function modalOk() {
-    form.validateFields().then(function (values) {
-      form.resetFields();
-      onCreate(values);
-    })["catch"](function (info) {
-      console.log('Validate Failed:', info);
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        toUpsert: [],
+        toSoftDelete: []
+      });
     });
     setModal(_objectSpread(_objectSpread({}, modal), {}, {
-      visible: false
+      visible: false,
+      product_key: ''
     }));
   };
 
+  var onCreateProductCategory = /*#__PURE__*/function () {
+    var _ref8 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee2(values) {
+      var toUpsert, _yield$Http$post, data, status;
+
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee2$(_context2) {
+        while (1) {
+          switch (_context2.prev = _context2.next) {
+            case 0:
+              setModal(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  visible: false
+                });
+              });
+              toUpsert = _objectSpread(_objectSpread({}, values), {}, {
+                product_key: toEditProductKey
+              });
+              _context2.next = 4;
+              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].post('http://localhost:3000/api/henkou/master/product', toUpsert);
+
+            case 4:
+              _yield$Http$post = _context2.sent;
+              data = _yield$Http$post.data;
+              status = _yield$Http$post.status;
+
+              if (status == 200) {
+                setState(function (prevState) {
+                  return _objectSpread(_objectSpread({}, prevState), {}, {
+                    products: data
+                  });
+                });
+              }
+
+            case 8:
+            case "end":
+              return _context2.stop();
+          }
+        }
+      }, _callee2);
+    }));
+
+    return function onCreateProductCategory(_x2) {
+      return _ref8.apply(this, arguments);
+    };
+  }();
+
+  var modalOk = /*#__PURE__*/function () {
+    var _ref9 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee3() {
+      var _yield$Http$post2, status, _yield$Http$post3, data, _status;
+
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee3$(_context3) {
+        while (1) {
+          switch (_context3.prev = _context3.next) {
+            case 0:
+              console.log(toSoftDelete); // setState((prevState) => ({
+              // 	...prevState,
+              // 	selectedDepartments: user.DepartmentCode,
+              // 	selectedSections: [user.SectionCode],
+              // 	selectedTeams: [user.TeamCode]
+              // }));
+
+              if (!(selectedPlanStatus !== 0 && toSoftDelete.length > 0)) {
+                _context3.next = 7;
+                break;
+              }
+
+              _context3.next = 4;
+              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].post("/api/henkou/master/process/product/softdelete", toSoftDelete);
+
+            case 4:
+              _yield$Http$post2 = _context3.sent;
+              status = _yield$Http$post2.status;
+              console.info(status); // if (status == 200) {
+              // 	setState((prevState) => ({
+              // 		...prevState,
+              // 		affectedProducts: data.sort((a, b) => a.sequence_no - b.sequence_no)
+              // 	}));
+              // }
+
+            case 7:
+              if (!(selectedPlanStatus !== 0 && toUpsert.length > 0)) {
+                _context3.next = 14;
+                break;
+              }
+
+              _context3.next = 10;
+              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].post("/api/henkou/master/process/".concat(selectedPlanStatus), toUpsert);
+
+            case 10:
+              _yield$Http$post3 = _context3.sent;
+              data = _yield$Http$post3.data;
+              _status = _yield$Http$post3.status;
+
+              if (_status == 200) {
+                setState(function (prevState) {
+                  return _objectSpread(_objectSpread({}, prevState), {}, {
+                    affectedProducts: data.sort(function (a, b) {
+                      return a.sequence_no - b.sequence_no;
+                    }),
+                    toSoftDelete: [],
+                    toInsert: []
+                  });
+                });
+              }
+
+            case 14:
+              // form.submit();
+              if (selectedPlanStatus == 0) {
+                form.validateFields().then(function (values) {
+                  form.resetFields();
+                  onCreateProductCategory(values);
+                })["catch"](function (info) {
+                  console.log('Validate Failed:', info);
+                });
+              } else {
+                setModal(function (prevState) {
+                  return _objectSpread(_objectSpread({}, prevState), {}, {
+                    visible: false
+                  });
+                });
+              } // setModal({
+              // 	...modal,
+              // 	visible: false
+              // });
+
+
+            case 15:
+            case "end":
+              return _context3.stop();
+          }
+        }
+      }, _callee3);
+    }));
+
+    return function modalOk() {
+      return _ref9.apply(this, arguments);
+    };
+  }();
+
   var handleTransferOnChange = function handleTransferOnChange(nextTargetKeys) {
+    var newAffectedProducts = nextTargetKeys.filter(function (key) {
+      return affectedProducts.findIndex(function (obj) {
+        return obj.product_key == key;
+      }) == -1;
+    });
+    var softDeleteProducts = affectedProducts.filter(function (item) {
+      return nextTargetKeys.indexOf(item.product_key) == -1;
+    });
+
+    if (softDeleteProducts.length > 0) {
+      setState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          toSoftDelete: softDeleteProducts
+        });
+      });
+    } // affectedProducts[
+    // 	affectedProducts.findIndex((item) => !nextTargetKeys.includes(item.product_key))
+    // ].deleted_at = moment()
+    // 	.utc()
+    // 	.local()
+    // 	.format('YYYY-MM-DD HH:mm:ss');
+    // console.log(affectedProducts);
+
+
+    var toInsert = newAffectedProducts.map(function (item) {
+      return {
+        id: null,
+        product_key: item,
+        plan_status_id: selectedPlanStatus,
+        deleted_at: null,
+        updated_by: user.EmployeeCode
+      };
+    });
+    var mergeWithExisting = [].concat(_toConsumableArray(toInsert), _toConsumableArray(affectedProducts.filter(function (item) {
+      return softDeleteProducts.findIndex(function (obj) {
+        return obj.product_key == item.product_key;
+      }) == -1;
+    }))).map(function (_ref10, index) {
+      var product_category = _ref10.product_category,
+          item = _objectWithoutProperties(_ref10, ["product_category"]);
+
+      return _objectSpread(_objectSpread({}, item), {}, {
+        sequence_no: index + 1
+      });
+    });
+    console.log(mergeWithExisting); // products.filter(
+    // 	(item) => nextTargetKeys.indexOf(item.product_key) >= 0
+    // );
+
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        toUpsert: mergeWithExisting
+      });
+    });
     setTransfer(_objectSpread(_objectSpread({}, transfer), {}, {
       targetKeys: nextTargetKeys
     }));
   };
 
+  var handleSelectOnChange = /*#__PURE__*/function () {
+    var _ref11 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee4(title) {
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee4$(_context4) {
+        while (1) {
+          switch (_context4.prev = _context4.next) {
+            case 0:
+              _context4.t0 = title;
+              _context4.next = _context4.t0 === 'departments' ? 3 : _context4.t0 === 'sections' ? 6 : 9;
+              break;
+
+            case 3:
+              form.setFieldsValue({
+                sections: [],
+                teams: []
+              }); // const { data: Sections } = await Http.get(
+              // 	'http://localhost:3000/api/department/{dep_id}/sections',
+              // 	{
+              // 		params: { dep_id: form.getFieldValue('departments') }
+              // 	}
+              // );
+
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  sections: _.uniqBy(designations.filter(function (item) {
+                    return item.DepartmentCode == form.getFieldValue('departments');
+                  }).map(function (item) {
+                    return item.sections;
+                  }), 'SectionCode'),
+                  loading: false
+                });
+              });
+              return _context4.abrupt("break", 9);
+
+            case 6:
+              form.setFieldsValue({
+                teams: []
+              }); // const { data: Teams } = await Http.get(
+              // 	'http://localhost:3000/api/department/{dep_id}/sections/teams',
+              // 	{
+              // 		params: {
+              // 			dep_id: form.getFieldValue('departments'),
+              // 			sec_id: form.getFieldValue('sections')
+              // 		},
+              // 		paramsSerializer: (params) => {
+              // 			return qs.stringify(params, { arrayFormat: 'brackets' });
+              // 		}
+              // 	}
+              // );
+
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  teams: _.uniqBy(designations.filter(function (item) {
+                    return item.DepartmentCode == form.getFieldValue('departments') && form.getFieldValue('sections').includes(item.SectionCode);
+                  }).map(function (item) {
+                    return item.teams;
+                  }), 'TeamCode'),
+                  loading: false
+                });
+              });
+              return _context4.abrupt("break", 9);
+
+            case 9:
+            case "end":
+              return _context4.stop();
+          }
+        }
+      }, _callee4);
+    }));
+
+    return function handleSelectOnChange(_x3) {
+      return _ref11.apply(this, arguments);
+    };
+  }();
+
   var leftTableColumns = [{
     title: 'Product',
-    width: 200,
     dataIndex: 'product_name',
     key: 'product_name',
     align: 'center'
   }, {
     title: 'Department',
-    width: 120,
     align: 'center',
     dataIndex: 'designations',
     render: function render(designations) {
-      return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, _toConsumableArray(new Map(designations.map(function (_ref9) {
-        var department = _ref9.department;
+      return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, _toConsumableArray(new Map(designations.map(function (_ref12) {
+        var department = _ref12.department;
         return {
           id: department.DepartmentCode,
           name: department.DepartmentName
@@ -288707,18 +290906,16 @@ var Products = function Products(_ref) {
   ];
   var rightTableColumns = [{
     title: 'Product',
-    width: 200,
     dataIndex: 'product_name',
     key: 'product_name',
     align: 'center'
   }, {
     title: 'Department',
-    width: 120,
     align: 'center',
     dataIndex: 'designations',
     render: function render(designations) {
-      return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, _toConsumableArray(new Map(designations.map(function (_ref10) {
-        var department = _ref10.department;
+      return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, _toConsumableArray(new Map(designations.map(function (_ref13) {
+        var department = _ref13.department;
         return {
           id: department.DepartmentCode,
           name: department.DepartmentName
@@ -288784,7 +290981,240 @@ var Products = function Products(_ref) {
   // 	key: '8'
   // }
   ];
-  console.log(targetKeys);
+
+  var handleOnClickSave = /*#__PURE__*/function () {
+    var _ref14 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee5() {
+      var _yield$Http$post4, data, status;
+
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee5$(_context5) {
+        while (1) {
+          switch (_context5.prev = _context5.next) {
+            case 0:
+              _context5.next = 2;
+              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].post("/api/henkou/master/process/".concat(selectedPlanStatus), affectedProducts.map(function (_ref15, index) {
+                var product_category = _ref15.product_category,
+                    item = _objectWithoutProperties(_ref15, ["product_category"]);
+
+                return _objectSpread(_objectSpread({}, item), {}, {
+                  sequence_no: index + 1
+                });
+              }));
+
+            case 2:
+              _yield$Http$post4 = _context5.sent;
+              data = _yield$Http$post4.data;
+              status = _yield$Http$post4.status;
+
+              if (status == 200) {
+                setState(function (prevState) {
+                  return _objectSpread(_objectSpread({}, prevState), {}, {
+                    affectedProducts: data.sort(function (a, b) {
+                      return a.sequence_no - b.sequence_no;
+                    })
+                  });
+                });
+              } // setState((prevState) => ({
+              // 	...prevState,
+              // 	affectedProducts: affectedProducts.sort((a, b) => a.sequence_no - b.sequence_no)
+              // }));
+              // console.log(status);
+
+
+            case 6:
+            case "end":
+              return _context5.stop();
+          }
+        }
+      }, _callee5);
+    }));
+
+    return function handleOnClickSave() {
+      return _ref14.apply(this, arguments);
+    };
+  }();
+
+  var handleDesignation = function handleDesignation() {
+    setState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        sections: _.uniqBy(designations.filter(function (item) {
+          return item.DepartmentCode == form.getFieldValue('departments');
+        }).map(function (item) {
+          return item.sections;
+        }), 'SectionCode'),
+        teams: _.uniqBy(designations.filter(function (item) {
+          return item.DepartmentCode == form.getFieldValue('departments') && form.getFieldValue('sections').includes(item.SectionCode);
+        }).map(function (item) {
+          return item.teams;
+        }), 'TeamCode')
+      });
+    });
+  };
+
+  var handleEditProduct = /*#__PURE__*/function () {
+    var _ref16 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee6(row) {
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee6$(_context6) {
+        while (1) {
+          switch (_context6.prev = _context6.next) {
+            case 0:
+              form.setFieldsValue({
+                product: row.product_name,
+                departments: _toConsumableArray(new Map(row.designations.map(function (_ref17) {
+                  var department = _ref17.department;
+                  return {
+                    id: department === null || department === void 0 ? void 0 : department.DepartmentCode,
+                    name: department === null || department === void 0 ? void 0 : department.DepartmentName
+                  };
+                }).map(function (item) {
+                  return [item['id'], item];
+                })).values()).map(function (_ref18) {
+                  var id = _ref18.id;
+                  return id;
+                }).filter(function (item) {
+                  return item;
+                }).toString(),
+                sections: _toConsumableArray(new Map(row.designations.map(function (_ref19) {
+                  var section = _ref19.section;
+                  return {
+                    id: section === null || section === void 0 ? void 0 : section.SectionCode,
+                    name: section === null || section === void 0 ? void 0 : section.SectionName
+                  };
+                }).map(function (item) {
+                  return [item['id'], item];
+                })).values()).map(function (_ref20) {
+                  var id = _ref20.id;
+                  return id;
+                }).filter(function (item) {
+                  return item;
+                }),
+                teams: _toConsumableArray(new Map(row.designations.map(function (_ref21) {
+                  var team = _ref21.team;
+                  return {
+                    id: team === null || team === void 0 ? void 0 : team.TeamCode,
+                    name: team === null || team === void 0 ? void 0 : team.TeamName
+                  };
+                }).map(function (item) {
+                  return [item['id'], item];
+                })).values()).map(function (_ref22) {
+                  var id = _ref22.id;
+                  return id;
+                }).filter(function (item) {
+                  return item;
+                })
+              });
+              handleDesignation();
+              setModal(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  visible: true,
+                  title: "Edit ".concat(row.product_name),
+                  toEditProductKey: row.product_key
+                });
+              });
+              console.log(sections); // setState((prevState) => ({
+              //     ...prevState,
+              //     sections: sections.filter(item => item.)
+              // }))
+              // const { data: Sections } = await Http.get(
+              // 	'http://localhost:3000/api/department/{dep_id}/sections',
+              // 	{
+              // 		params: { dep_id: form.getFieldValue('departments') }
+              // 	}
+              // );
+              // const { data: Teams } = await Http.get(
+              // 	'http://localhost:3000/api/department/{dep_id}/sections/teams',
+              // 	{
+              // 		params: {
+              // 			dep_id: form.getFieldValue('departments'),
+              // 			sec_id: form.getFieldValue('sections')
+              // 		},
+              // 		paramsSerializer: (params) => {
+              // 			return qs.stringify(params, { arrayFormat: 'brackets' });
+              // 		}
+              // 	}
+              // );
+              // setState((prevState) => {
+              // 	return {
+              // 		...prevState,
+              // 		sections: Sections,
+              // 		teams: Teams,
+              // 		loading: false
+              // 	};
+              // });
+
+            case 4:
+            case "end":
+              return _context6.stop();
+          }
+        }
+      }, _callee6);
+    }));
+
+    return function handleEditProduct(_x4) {
+      return _ref16.apply(this, arguments);
+    };
+  }();
+
+  var handleDeleteProduct = function handleDeleteProduct(row) {
+    setModal(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        visiblePopConfirm: true,
+        toDeleteProductKey: row.product_key
+      });
+    });
+  };
+
+  var isDeleting = function isDeleting(row) {
+    return row.product_key == toDeleteProductKey;
+  };
+
+  var onPopConfirmOk = /*#__PURE__*/function () {
+    var _ref23 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee7(row) {
+      var _yield$Http$put, data;
+
+      return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee7$(_context7) {
+        while (1) {
+          switch (_context7.prev = _context7.next) {
+            case 0:
+              _context7.next = 2;
+              return _Http__WEBPACK_IMPORTED_MODULE_9__["default"].put("http://localhost:3000/api/henkou/master/product/".concat(row.product_key));
+
+            case 2:
+              _yield$Http$put = _context7.sent;
+              data = _yield$Http$put.data;
+              console.log(data);
+              setState(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  products: data
+                });
+              });
+              setModal(function (prevState) {
+                return _objectSpread(_objectSpread({}, prevState), {}, {
+                  visiblePopConfirm: false,
+                  toDeleteProductKey: ''
+                });
+              });
+
+            case 7:
+            case "end":
+              return _context7.stop();
+          }
+        }
+      }, _callee7);
+    }));
+
+    return function onPopConfirmOk(_x5) {
+      return _ref23.apply(this, arguments);
+    };
+  }();
+
+  var onPopConfirmCancel = function onPopConfirmCancel() {
+    setModal(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        visiblePopConfirm: false,
+        toDeleteProductKey: ''
+      });
+    });
+  };
+
   return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_1___default.a.Fragment, null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement("div", {
     style: {
       display: 'flex',
@@ -288801,7 +291231,8 @@ var Products = function Products(_ref) {
     type: "primary",
     style: {
       marginLeft: '10px'
-    }
+    },
+    onClick: handleOnClickSave
   }, "Save"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_2__["Select"], {
     style: {
       margin: '10px 30px 0px 10px',
@@ -288829,7 +291260,12 @@ var Products = function Products(_ref) {
       y: 'calc(100vh - 24em)'
     },
     bordered: true,
-    columns: Object(_components_ProductsComponents_ManageProductsColumns__WEBPACK_IMPORTED_MODULE_6__["default"])(getColumnSearchProps),
+    columns: Object(_components_ProductsComponents_ManageProductsColumns__WEBPACK_IMPORTED_MODULE_7__["default"])(getColumnSearchProps, {
+      handleEditProduct: handleEditProduct,
+      handleDeleteProduct: handleDeleteProduct,
+      onPopConfirmOk: onPopConfirmOk,
+      onPopConfirmCancel: onPopConfirmCancel
+    }, visiblePopConfirm, isDeleting),
     loading: loading // locale={{
     // 	emptyText: loading ? <Skeleton active={true} /> : <Empty />
     // }}
@@ -288843,7 +291279,7 @@ var Products = function Products(_ref) {
         return "Total ".concat(products.length, " items");
       }
     }
-  })) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_components_ProductsComponents_DraggableTable__WEBPACK_IMPORTED_MODULE_7__["default"], {
+  })) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(_components_ProductsComponents_DraggableTable__WEBPACK_IMPORTED_MODULE_8__["default"], {
     loading: loading,
     props: {
       affectedProducts: affectedProducts,
@@ -288858,6 +291294,9 @@ var Products = function Products(_ref) {
     visible: modal.visible,
     onOk: function onOk() {
       return modalOk();
+    },
+    okButtonProps: {
+      disabled: selectedPlanStatus !== 0 ? toUpsert.length == 0 : false
     },
     onCancel: function onCancel() {
       return modalCancel();
@@ -288888,11 +291327,11 @@ var Products = function Products(_ref) {
   }) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_2__["Form"], {
     form: form,
     layout: "vertical",
-    name: "form_in_modal",
+    name: "product_categories",
     initialValues: {
-      departments: selectedDepartments,
-      sections: selectedSections,
-      teams: selectedTeams
+      departments: user.DepartmentCode,
+      sections: [user.SectionCode],
+      teams: [user.TeamCode]
     }
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_2__["Form"].Item, {
     shouldUpdate: true,
@@ -288905,13 +291344,12 @@ var Products = function Products(_ref) {
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_2__["Input"], null)), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_2__["Form"].Item, {
     rules: [{
       required: true,
-      message: 'Please input name of the product!'
+      message: 'Please select department!'
     }],
     shouldUpdate: true,
     name: "departments",
-    label: "Department/s"
+    label: "Department"
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_2__["Select"], {
-    mode: "multiple",
     style: {
       width: '100%'
     },
@@ -288921,19 +291359,18 @@ var Products = function Products(_ref) {
         value: item.DepartmentCode
       };
     }),
-    onChange: function onChange(newValue) {
-      setState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          selectedDepartments: newValue
-        });
-      });
+    onChange: function onChange() {
+      handleSelectOnChange('departments'); // setState((prevState) => ({
+      // 	...prevState,
+      // 	selectedDepartments: newValue
+      // }));
     },
     placeholder: "Select Item...",
     maxTagCount: "responsive"
   })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default.a.createElement(antd__WEBPACK_IMPORTED_MODULE_2__["Form"].Item, {
     rules: [{
       required: true,
-      message: 'Please input name of the product!'
+      message: 'Please select section/s'
     }],
     shouldUpdate: true,
     name: "sections",
@@ -288949,12 +291386,11 @@ var Products = function Products(_ref) {
         value: item.SectionCode
       };
     }),
-    onChange: function onChange(newValue) {
-      setState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          selectedSections: newValue
-        });
-      });
+    onChange: function onChange() {
+      handleSelectOnChange('sections'); // setState((prevState) => ({
+      // 	...prevState,
+      // 	selectedSections: newValue
+      // }));
     },
     placeholder: "Select Item...",
     maxTagCount: "responsive"
@@ -288964,7 +291400,7 @@ var Products = function Products(_ref) {
     },
     rules: [{
       required: true,
-      message: 'Please input name of the product!'
+      message: 'Please select team/s'
     }],
     shouldUpdate: true,
     name: "teams",
@@ -288979,14 +291415,13 @@ var Products = function Products(_ref) {
         label: item.TeamName,
         value: item.TeamCode
       };
-    }),
-    onChange: function onChange(newValue) {
-      setState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          selectedTeams: newValue
-        });
-      });
-    },
+    }) // onChange={(newValue) => {
+    // 	setState((prevState) => ({
+    // 		...prevState,
+    // 		selectedTeams: newValue
+    // 	}));
+    // }}
+    ,
     placeholder: "Select Item...",
     maxTagCount: "responsive"
   }))))));
@@ -289111,28 +291546,7 @@ var Registration = function Registration(_ref) {
       loading = state.loading,
       thSelectedPlan = state.thSelectedPlan,
       planDetails = state.planDetails,
-      products = state.products; // useEffect(() => {
-  // 	// if(){
-  // 	const details = { ...state.planDetails };
-  // 	// console.log(details);
-  // 	// console.log(state);
-  // 	// console.log(state);
-  // 	setState((prevState) => {
-  // 		// console.log(JSON.stringify(state.planDetails));
-  // 		// console.log(JSON.stringify(details));
-  // 		// if (JSON.stringify(prevState.planDetails) !== JSON.stringify(details)) {
-  // 		// 	// return {
-  // 		// 	// 	...prevState,
-  // 		// 	// 	planDetails: details
-  // 		// 	// };
-  // 		// } else {
-  // 		return {
-  // 			...prevState
-  // 		};
-  // 		// }
-  // 	});
-  // }, [state.planDetails]);
-
+      products = state.products;
   /* PENDING */
 
   var _useState = Object(react__WEBPACK_IMPORTED_MODULE_1__["useState"])({
@@ -289284,7 +291698,8 @@ var Registration = function Registration(_ref) {
 
   var handleClickPDF = /*#__PURE__*/function () {
     var _ref4 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee3(e, record) {
-      var instance, ConstructionCode, RequestAcceptedDate, response, lists, i, j, data;
+      var instance, ConstructionCode, RequestAcceptedDate, response, lists, _i2, j, data;
+
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee3$(_context3) {
         while (1) {
           switch (_context3.prev = _context3.next) {
@@ -289306,10 +291721,10 @@ var Registration = function Registration(_ref) {
               response = _context3.sent;
               lists = [];
 
-              for (i = 0; i < response.data.length; i++) {
-                if (response.data[i].length >= 1) {
-                  for (j = 0; j < response.data[i].length; j++) {
-                    data = response.data[i][j];
+              for (_i2 = 0; _i2 < response.data.length; _i2++) {
+                if (response.data[_i2].length >= 1) {
+                  for (j = 0; j < response.data[_i2].length; j++) {
+                    data = response.data[_i2][j];
                     lists.push(data);
                   }
                 }
@@ -289368,12 +291783,6 @@ var Registration = function Registration(_ref) {
           switch (_context4.prev = _context4.next) {
             case 0:
               keys = _args4.length > 1 && _args4[1] !== undefined ? _args4[1] : null;
-              // if (!keys) {
-              // 	const e = value;
-              // 	await handleSpecs(e.target.value);
-              // 	setExpand(true);
-              // } else {
-              console.log(value, keys);
 
               if (Object(lodash__WEBPACK_IMPORTED_MODULE_5__["isObject"])(value)) {
                 e = value;
@@ -289387,10 +291796,10 @@ var Registration = function Registration(_ref) {
                   return _objectSpread(_objectSpread({}, prevState), {}, {
                     planDetails: _objectSpread(_objectSpread({}, prevState.planDetails), {}, _defineProperty({}, keys, value))
                   });
-                }); // }
+                });
               }
 
-            case 3:
+            case 2:
             case "end":
               return _context4.stop();
           }
@@ -289447,8 +291856,7 @@ var Registration = function Registration(_ref) {
 
               if (status == 200) {
                 openNotificationWithIcon('success');
-              } // }
-
+              }
 
               _context5.next = 14;
               break;
@@ -289507,10 +291915,7 @@ var Registration = function Registration(_ref) {
                     total: toUpdatePlans.length
                   })
                 });
-              }); // if (key == 'finished_date') {
-              // 	// row.daysinprocess = moment(row.start_date).diff(row.finished_date, 'days');
-              // }
-              // const response = await Http.post('/api/th/plan', row);
+              });
 
             case 5:
             case "end":
@@ -289568,8 +291973,7 @@ var Registration = function Registration(_ref) {
                   plans: toUpdatePlans,
                   planDetails: _objectSpread(_objectSpread({}, prevState.planDetails), {}, _defineProperty({}, key, row[key]))
                 });
-              }); // await handlePlanDetails(row.ConstructionCode, row.RequestNo);
-              // const response = await Http.post('/api/th/plan', row);
+              });
 
             case 4:
             case "end":
@@ -289585,8 +291989,6 @@ var Registration = function Registration(_ref) {
   }();
   /* TH Actions */
 
-
-  console.info(state);
 
   var handlePlanDetails = /*#__PURE__*/function () {
     var _ref9 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee8(customerCode) {
@@ -289629,7 +292031,7 @@ var Registration = function Registration(_ref) {
               process = plan.process, types = plan.types, departments = plan.departments, reasons = plan.reasons, status_code = plan.status_code;
 
               if (!(status == 200 && !status_code)) {
-                _context8.next = 16;
+                _context8.next = 17;
                 break;
               }
 
@@ -289640,15 +292042,7 @@ var Registration = function Registration(_ref) {
             case 13:
               _yield$instance$get = _context8.sent;
               plan_status = _yield$instance$get.data;
-              // const { data: henkou } = await Http.get(`/api/details/${constructionCode}`);
-              // let splitRevision = henkou ? henkou.rev_no.split('-') : '';
-              // let secondaryRevision = toInteger(splitRevision[1]);
-              // setState(prevState=> {
-              //     return {
-              //         ...prevState,
-              //         planDetails['id']: plan?.latest?.id,
-              //     }
-              // })
+              console.log(plan);
               setState(function (prevState) {
                 var _plan$latest2, _plan$invoice$find, _plan$invoice$find2, _plan$invoice$find3, _plan$invoice$find4, _process$find, _objectSpread6;
 
@@ -289686,20 +292080,20 @@ var Registration = function Registration(_ref) {
                 });
               });
 
-            case 16:
+            case 17:
               return _context8.abrupt("return", plan);
 
-            case 19:
-              _context8.prev = 19;
+            case 20:
+              _context8.prev = 20;
               _context8.t0 = _context8["catch"](1);
               console.error(_context8.t0);
 
-            case 22:
+            case 23:
             case "end":
               return _context8.stop();
           }
         }
-      }, _callee8, null, [[1, 19]]);
+      }, _callee8, null, [[1, 20]]);
     }));
 
     return function handlePlanDetails(_x9) {
@@ -289714,14 +292108,6 @@ var Registration = function Registration(_ref) {
         while (1) {
           switch (_context9.prev = _context9.next) {
             case 0:
-              // const [firstIndex] = details.rev_no.split('-');
-              // const [firstDigit, secondDigit] = planDetails?.rev_no.split('-');
-              // const fetchConsolidatedLogs = await Http.get(
-              // 	`api/henkou/plans/${planDetails.customer_code}/revision/${firstDigit}`
-              // );
-              // const fetchConsolidatedPendingDetails = await Http.get(
-              // 	`/api/henkou/plans/pending/${details.customer_code}`
-              // );
               THreleasing = [1, 6, 26, 37];
               productLogs = products.map(function (_ref13) {
                 var pendings = _ref13.pendings,
@@ -289740,57 +292126,31 @@ var Registration = function Registration(_ref) {
                 return val.plan;
               });
               pendingLogs = products.map(function (item) {
-                return item.pendings;
-              }).flat(1); // console.log(pendingLogs);
-              // const productPendingLogs = fetchConsolidatedPendingDetails.data.map((item) => {
-              // 	return {
-              // 		...item,
-              // 		product_name:
-              // 			master.products.length > 0
-              // 				? master.products.find((el) => {
-              // 						const affectedProds = master.affectedProducts.find(
-              // 							(el) => el.id == item.affected_id
-              // 						)
-              // 							? master.affectedProducts.find(
-              // 									(el) => el.id == item.affected_id
-              // 							  ).product_category_id
-              // 							: null;
-              // 						return affectedProds ? el.id == affectedProds : null;
-              // 				  })
-              // 					? master.products.find((el) => {
-              // 							const affectedProds = master.affectedProducts.find(
-              // 								(el) => el.id == item.affected_id
-              // 							)
-              // 								? master.affectedProducts.find(
-              // 										(el) => el.id == item.affected_id
-              // 								  ).product_category_id
-              // 								: null;
-              // 							return affectedProds ? el.id == affectedProds : null;
-              // 					  }).product_name
-              // 					: null
-              // 				: null
-              // 	};
-              // });
-
-              henkouLogs = [].concat(_toConsumableArray(detailsLogs), _toConsumableArray(productLogs)); // console.log(henkouLogs);
-
+                return item.pendings.map(function (obj) {
+                  return _objectSpread(_objectSpread({}, obj), {}, {
+                    product_category: item.affected_product.product_category
+                  });
+                });
+              }).flat(1);
+              henkouLogs = [].concat(_toConsumableArray(detailsLogs), _toConsumableArray(productLogs));
               mergeLogs = [].concat(_toConsumableArray(henkouLogs), _toConsumableArray(pendingLogs));
-              console.log(mergeLogs);
               setLogs(mergeLogs.map(function (item) {
+                var _item$affected_produc, _item$product_categor;
+
                 return _objectSpread(_objectSpread({}, item), {}, {
                   id: item.id,
                   borrow_details: item.borrow_details,
                   rev_no: item.rev_no,
-                  product_name: item.product_name,
+                  product_name: (item === null || item === void 0 ? void 0 : (_item$affected_produc = item.affected_product) === null || _item$affected_produc === void 0 ? void 0 : _item$affected_produc.product_category.product_name) || (item === null || item === void 0 ? void 0 : (_item$product_categor = item.product_category) === null || _item$product_categor === void 0 ? void 0 : _item$product_categor.product_name),
                   updated_by: item.updated_by,
-                  log: item.logs,
+                  log: item.logs || item.log,
                   created_at: item.created_at
                 });
               }).sort(function (a, b) {
                 return moment__WEBPACK_IMPORTED_MODULE_4___default()(a.created_at).diff(b.created_at);
               }));
 
-            case 8:
+            case 7:
             case "end":
               return _context9.stop();
           }
@@ -289816,8 +292176,6 @@ var Registration = function Registration(_ref) {
           _finalCheckingFinishe,
           _finalCheckingFinishe2,
           firstIndex,
-          pending,
-          i,
           _args10 = arguments;
 
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee10$(_context10) {
@@ -289845,18 +292203,16 @@ var Registration = function Registration(_ref) {
 
             case 10:
               if (!(plan === null || plan === void 0 ? void 0 : plan.latest)) {
-                _context10.next = 28;
+                _context10.next = 29;
                 break;
               }
 
-              productslogs = plan.productslogs, latest = plan.latest, _products = plan.products; // const fetchStatus = await Http.get(
-              // 	`/api/henkou/plans/${plan.latest.customer_code}/products/${plan.latest.id}`
-              // );
-
-              _context10.next = 14;
+              productslogs = plan.productslogs, latest = plan.latest, _products = plan.products;
+              console.log(productslogs);
+              _context10.next = 15;
               return consolidatedHenkouLogs(productslogs);
 
-            case 14:
+            case 15:
               ongoingProduct = _products.find(function (item) {
                 return (!item.assessment_id || item.assessment_id == 1) && item.received_date && item.start_date && !item.finished_date;
               });
@@ -289879,7 +292235,7 @@ var Registration = function Registration(_ref) {
               }
 
               if (!notyetStartedProduct) {
-                _context10.next = 23;
+                _context10.next = 24;
                 break;
               }
 
@@ -289897,24 +292253,30 @@ var Registration = function Registration(_ref) {
                   return [item['id'], item];
                 })).values()).map(function (department) {
                   return department.name;
-                }).toString()
+                }).join(', '),
+                sect: _toConsumableArray(new Map(notyetStartedProduct.affected_product.product_category.designations.map(function (_ref17) {
+                  var section = _ref17.section;
+                  return {
+                    id: section.DepartmentCode,
+                    name: section.DepartmentName
+                  };
+                }).map(function (item) {
+                  return [item['id'], item];
+                })).values()).map(function (section) {
+                  return section.name;
+                }).join(', ')
               });
 
-            case 23:
+            case 24:
               if (!ongoingProduct) {
-                _context10.next = 26;
+                _context10.next = 27;
                 break;
               }
 
-              // const pendingResource = await Http.get(
-              // 	`api/henkou/plans/pending/${plan.latest.customer_code}/${findOngoingProduct.affected_id}`
-              // );
               if (ongoingProduct.pendings.length == 0) {
                 if (pendingState.items.length == 0) {
-                  pending = [];
-
-                  for (i = 0; i < 1; i++) {
-                    pending.push({
+                  setPendingState(_objectSpread(_objectSpread({}, pendingState), {}, {
+                    items: [{
                       pending_id: null,
                       pending_index: i + 1,
                       rev_no: plan.latest.rev_no,
@@ -289924,11 +292286,7 @@ var Registration = function Registration(_ref) {
                       duration: '',
                       remarks: '',
                       updated_by: user.EmployeeCode
-                    });
-                  }
-
-                  setPendingState(_objectSpread(_objectSpread({}, pendingState), {}, {
-                    items: pending,
+                    }],
                     row: _objectSpread(_objectSpread({}, ongoingProduct), {}, {
                       affected_id: ongoingProduct.affected_id
                     })
@@ -289954,35 +292312,36 @@ var Registration = function Registration(_ref) {
 
               return _context10.abrupt("return", {
                 status: 'ongoing',
-                msg: ongoingProduct.product_name,
-                dept: ongoingProduct.employee.department.DepartmentName
+                msg: ongoingProduct.affected_product.product_category.product_name,
+                dept: ongoingProduct.employee.department.DepartmentName,
+                sect: ongoingProduct.employee.section.SectionName
               });
 
-            case 26:
-              _context10.next = 29;
+            case 27:
+              _context10.next = 30;
               break;
 
-            case 28:
+            case 29:
               return _context10.abrupt("return", {
                 status: 'found',
                 msg: 'No existing henkou!'
               });
 
-            case 29:
-              _context10.next = 34;
+            case 30:
+              _context10.next = 35;
               break;
 
-            case 31:
-              _context10.prev = 31;
+            case 32:
+              _context10.prev = 32;
               _context10.t0 = _context10["catch"](1);
               console.error(_context10.t0);
 
-            case 34:
+            case 35:
             case "end":
               return _context10.stop();
           }
         }
-      }, _callee10, null, [[1, 31]]);
+      }, _callee10, null, [[1, 32]]);
     }));
 
     return function handleSpecs(_x11) {
@@ -290077,7 +292436,7 @@ var Registration = function Registration(_ref) {
   };
 
   var handlePendingOk = /*#__PURE__*/function () {
-    var _ref17 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee11() {
+    var _ref18 = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee11() {
       var resCreate, stats, filteredPendingItems, response;
       return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee11$(_context11) {
         while (1) {
@@ -290152,7 +292511,7 @@ var Registration = function Registration(_ref) {
     }));
 
     return function handlePendingOk() {
-      return _ref17.apply(this, arguments);
+      return _ref18.apply(this, arguments);
     };
   }();
 
@@ -292351,146 +294710,6 @@ function unregister() {
 
 /***/ }),
 
-/***/ "./resources/js/utils/HenkouLogs.js":
-/*!******************************************!*\
-  !*** ./resources/js/utils/HenkouLogs.js ***!
-  \******************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "default", function() { return Logs; });
-/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @babel/runtime/regenerator */ "./node_modules/@babel/runtime/regenerator/index.js");
-/* harmony import */ var _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _Http__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Http */ "./resources/js/Http.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_2__);
-
-
-function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
-
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-
-function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
-
-function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && Symbol.iterator in Object(iter)) return Array.from(iter); }
-
-function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
-
-function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
-
-function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
-
-function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
-
-function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
-
-function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
-
-function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
-
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-
-function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
-
-function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
-
-
-
-
-var Logs = /*#__PURE__*/function () {
-  function Logs() {
-    _classCallCheck(this, Logs);
-  }
-
-  _createClass(Logs, [{
-    key: "fetchLogs",
-    value: function () {
-      var _fetchLogs = _asyncToGenerator( /*#__PURE__*/_babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.mark(function _callee(customerCode, revIndex) {
-        var _yield$Http$get, logs, status;
-
-        return _babel_runtime_regenerator__WEBPACK_IMPORTED_MODULE_0___default.a.wrap(function _callee$(_context) {
-          while (1) {
-            switch (_context.prev = _context.next) {
-              case 0:
-                _context.next = 2;
-                return _Http__WEBPACK_IMPORTED_MODULE_1__["default"].get("api/henkou/plans/".concat(customerCode, "/revision/").concat(revIndex));
-
-              case 2:
-                _yield$Http$get = _context.sent;
-                logs = _yield$Http$get.data;
-                status = _yield$Http$get.status;
-
-                if (!(status == 200)) {
-                  _context.next = 7;
-                  break;
-                }
-
-                return _context.abrupt("return", this.mergeLogs(logs));
-
-              case 7:
-              case "end":
-                return _context.stop();
-            }
-          }
-        }, _callee, this);
-      }));
-
-      function fetchLogs(_x, _x2) {
-        return _fetchLogs.apply(this, arguments);
-      }
-
-      return fetchLogs;
-    }()
-  }, {
-    key: "mergeLogs",
-    value: function mergeLogs(logs) {
-      var productLogs = logs.map(function (item) {
-        var _item$details;
-
-        return _objectSpread(_objectSpread({}, item), {}, {
-          logs: item.log,
-          rev_no: item === null || item === void 0 ? void 0 : (_item$details = item.details) === null || _item$details === void 0 ? void 0 : _item$details.rev_no
-        });
-      });
-      var detailsLogs = logs.filter(function (val, id, arr) {
-        return arr.findIndex(function (item) {
-          return item.plan.logs === val.plan.logs && item.plan.rev_no === val.plan.rev_no;
-        }) === id;
-      }).map(function (val) {
-        return val.plan;
-      });
-      var pendingLogs = productLogs.map(function (item) {
-        return item === null || item === void 0 ? void 0 : item.pendings;
-      }).flat(1);
-      var henkouLogs = [].concat(_toConsumableArray(detailsLogs), _toConsumableArray(productLogs));
-      var mergeLogs = [].concat(_toConsumableArray(henkouLogs), _toConsumableArray(pendingLogs));
-      return mergeLogs.map(function (item) {
-        var _item$details2, _item$affected_produc, _item$affected_produc2;
-
-        return _objectSpread(_objectSpread({}, item), {}, {
-          id: item.id,
-          borrow_details: item.borrow_details,
-          rev_no: (item === null || item === void 0 ? void 0 : item.rev_no) ? item.rev_no : item === null || item === void 0 ? void 0 : (_item$details2 = item.details) === null || _item$details2 === void 0 ? void 0 : _item$details2.rev_no,
-          product_name: item === null || item === void 0 ? void 0 : (_item$affected_produc = item.affected_product) === null || _item$affected_produc === void 0 ? void 0 : (_item$affected_produc2 = _item$affected_produc.product_category) === null || _item$affected_produc2 === void 0 ? void 0 : _item$affected_produc2.product_name,
-          updated_by: item.updated_by,
-          log: item.logs,
-          created_at: item.created_at
-        });
-      }).sort(function (a, b) {
-        return moment__WEBPACK_IMPORTED_MODULE_2___default()(a.created_at).diff(b.created_at);
-      });
-    }
-  }]);
-
-  return Logs;
-}();
-
-
-
-/***/ }),
-
 /***/ "./resources/js/utils/HenkouPlans.js":
 /*!*******************************************!*\
   !*** ./resources/js/utils/HenkouPlans.js ***!
@@ -293126,6 +295345,17 @@ module.exports = __webpack_require__(/*! C:\Users\hrqa042.FRAME\Desktop\HenkouWe
 /*!************************!*\
   !*** buffer (ignored) ***!
   \************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 15:
+/*!********************************!*\
+  !*** ./util.inspect (ignored) ***!
+  \********************************/
 /*! no static exports found */
 /***/ (function(module, exports) {
 
